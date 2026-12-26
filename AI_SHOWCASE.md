@@ -39,8 +39,8 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - Built the `pipeline/` package and its tests on made-up matches. It then broke 22 rules on purpose, one at a time. Two were not caught at first, so it tightened those tests until all 22 were.
   - Compared every round with the research output: 40,595 rounds and 1,983 maps, with the same winners, sides, players and kill counts, and no map that differs from the official score.
   - That comparison also exposed a mistake of its own: no round was marked as awarded without play, because the made-up test did not match how the real feed times those events. It fixed the code and the test.
-- **What I changed or rejected, and why:** (Henil to fill in)
-- **JetBrains feature that helped:** (Henil to fill in)
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job.
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add pipeline for clean round records" on `feat/pipeline`
 
 ### 2026-12-26: tendency engine
@@ -54,6 +54,6 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - Found that "same side of the average again" is not a coin flip for rare habits, so every hit rate is shown next to what luck would give.
   - Found that attacking Operator use doubled between the two halves, which may explain part of the shortfall.
   - Wrote tests on made-up matches, including one that fails if later matches influence the cut-offs. It then broke 27 rules on purpose. Three were not caught at first: two needed new tests and one turned out to be code that did nothing, so it was removed.
-- **What I changed or rejected, and why:** (Henil to fill in)
-- **JetBrains feature that helped:** (Henil to fill in)
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add tendency engine with tested verdicts" on `feat/engine`
