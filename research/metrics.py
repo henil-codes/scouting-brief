@@ -2,7 +2,6 @@
 from paths import ROUNDS
 import pickle,collections as C,numpy as np,math,datetime as D
 R=pickle.load(open(ROUNDS,'rb'))
-half=(1,13)
 lv=lambda r,t:sum(p['lv'] for p in r['pl'].values() if p['team']==t)
 nc=C.defaultdict(list)
 for r in R:
@@ -10,7 +9,7 @@ for r in R:
 med={k:np.median(v) for k,v in nc.items()}
 def mets(r):
     o=[]
-    gun=r['rnd'] not in half
+    gun=not r['pistol']
     for s in 'AD':
         t=r[s];full=gun and lv(r,t)>=18000
         if s=='A' and 'site' in r:

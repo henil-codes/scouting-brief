@@ -35,19 +35,18 @@ for r in R:
             if k[0]<=r['plant'][0] and k[2] in r['pl']: d[r['pl'][k[2]]['team']]+=1
         st[5-d[r['A']],5-d[r['D']]].append(r['aw'])
 for k in [(5,5),(5,4),(4,5),(4,4),(5,3),(3,5),(4,3),(3,4),(3,3),(3,2),(2,3)]: rate(f' post-plant attack win {k[0]}v{k[1]}',st[k])
-half=lambda n:n in(1,13)
-rate('attack win pistol',(r['aw'] for r in R if half(r['rnd'])))
+rate('attack win pistol',(r['aw'] for r in R if r['pistol']))
 bg=C.defaultdict(dict)
 for r in R:bg[r['gid']][r['rnd']]=r
-rate('pistol winner wins next',(g[n]['win']==g[n+1]['win'] for g in bg.values() for n in(1,13) if n in g and n+1 in g))
+rate('pistol winner wins next',(g[n]['win']==g[n+1]['win'] for g in bg.values() for n in g if g[n]['pistol'] and n+1 in g))
 def tl(r,t):return sum(p['lv'] for p in r['pl'].values() if p['team']==t)
 def b(v):return 'eco' if v<10000 else 'half' if v<18000 else 'full'
 ec=C.defaultdict(list)
 for r in R:
-    if half(r['rnd']):continue
+    if r['pistol']:continue
     for t,o in((r['A'],r['D']),(r['D'],r['A'])): ec[b(tl(r,t)),b(tl(r,o))].append(r['win']==t)
 for k in[('full','eco'),('full','half'),('half','eco')]:rate(f' {k[0]} vs {k[1]}',ec[k])
-print('loadout quantiles',np.percentile([tl(r,t) for r in R for t in r['teams'] if not half(r['rnd'])],[5,10,25,50,75,90]))
+print('loadout quantiles',np.percentile([tl(r,t) for r in R for t in r['teams'] if not r['pistol']],[5,10,25,50,75,90]))
 for sd,k in(('attack','A'),('defence','D')):
     q=[r for r in R if b(tl(r,r['A']))=='full'==b(tl(r,r['D']))]
     op=lambda r,t:any('operator' in p['items'] for p in r['pl'].values() if p['team']==t)
@@ -56,7 +55,7 @@ for sd,k in(('attack','A'),('defence','D')):
 # unused utility
 un=[];tot=[]
 for r in R:
-    if half(r['rnd']): continue
+    if r['pistol']: continue
     use=C.Counter((c[1],c[2]) for c in r['casts'] if c[0]>=0)
     ded={}
     for k in r['kills']: ded.setdefault(k[2],k[0])

@@ -9,7 +9,7 @@ Use one per session, in order. Commit after each. Start big steps in plan mode.
 > Plan, then build `pipeline/`: turn the match files into clean, typed round records in `.data/`. Use research/extract.py and research/load.py as the reference for logic. Cover every trap in docs/DATA.md with a test on made-up data. Compare total rounds and maps with docs/FINDINGS.md.
 
 **3. Engine**
-> Plan, then build the tendency engine described under "Verdicts" in docs/PLAN.md. Start with the four habits that repeat well. Reproduce the hold-out results in docs/FINDINGS.md, then choose the verdict cut-offs on earlier matches and score them on later ones. Explain the result to me in plain words.
+> Plan, then build the tendency engine described under "Verdicts" in docs/PLAN.md. Start with Operator use and early ability use; timing is context only, with no verdict. Include the "Not enough data" state. Reproduce the hold-out results in docs/FINDINGS.md, then choose the verdict cut-offs on earlier matches and score them on later ones. Explain the result to me in plain words.
 
 **4. App data**
 > Define the JSON the app needs as TypeScript types and a matching Python export. Totals and grouped cells only, no exact positions. Create a synthetic version in fixtures/synthetic/ with invented names.

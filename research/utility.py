@@ -63,7 +63,7 @@ for r in R:
     for s in 'AD':
         t=r[s];key=lambda m:X[m][t]
         g=r['gid']
-        gun=r['rnd'] not in(1,13)
+        gun=not r['pistol']
         def add(m,v):X[m+' '+s][t].append((g,v))
         cs=[c for c in r['casts'] if c[1] in r['pl'] and r['pl'][c[1]]['team']==t]
         add('casts first 20s',sum(0<=c[0]<=20 for c in cs))
