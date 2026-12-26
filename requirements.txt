@@ -1,0 +1,5 @@
+zstandard
+orjson
+numpy
+scikit-learn
+pytest

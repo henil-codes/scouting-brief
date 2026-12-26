@@ -1,0 +1,32 @@
+# Licensed match data and anything built from it: never commit
+stl-hackathon-2026-grid-starter/
+.data/
+web/public/data/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.db
+*.duckdb
+*.pkl
+
+# Secrets and personal settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# JetBrains: commit .idea as evidence, but not these personal files
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+.idea/tasks.xml
+.idea/dataSources*
+.idea/httpRequests/
+
+# Builds
+__pycache__/
+.venv/
+.pytest_cache/
+node_modules/
+dist/
