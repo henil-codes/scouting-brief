@@ -41,6 +41,8 @@ Read before working on the matching area:
 ```
 python scripts/check_no_data.py --all    # must pass before every push
 python -m pytest
+python -m pipeline 6                     # clean rounds from the 6 largest files
+python -m pipeline                       # all matches, then checks totals
 python research/extract.py 6             # quick run on the 6 largest files
 python research/timing.py                # timing hold-out test, needs baselines.py first
 ```

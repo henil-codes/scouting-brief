@@ -28,3 +28,17 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - I asked for help keeping this log.
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Fix dropped maps, round winners and pistol rounds" on `fix/setup-check`
+
+### 2026-12-26: pipeline
+
+- **Goal:** Turn the match files into clean, typed round records that the rest of the tool can rely on.
+- **Prompt:**
+  > Plan, then build `pipeline/`: turn the match files into clean, typed round records in `.data/`. Use research/extract.py and research/load.py as the reference for logic. Cover every trap in docs/DATA.md with a test on made-up data. Compare total rounds and maps with docs/FINDINGS.md.
+- **What the agent did:**
+  - Counted event types across all matches before designing. That showed traps we had not written down: kills, casts and plants can be rolled back, some plants are credited only to the team, and 1,608 plants come after the round was already won.
+  - Built the `pipeline/` package and its tests on made-up matches. It then broke 22 rules on purpose, one at a time. Two were not caught at first, so it tightened those tests until all 22 were.
+  - Compared every round with the research output: 40,595 rounds and 1,983 maps, with the same winners, sides, players and kill counts, and no map that differs from the official score.
+  - That comparison also exposed a mistake of its own: no round was marked as awarded without play, because the made-up test did not match how the real feed times those events. It fixed the code and the test.
+- **What I changed or rejected, and why:** (Henil to fill in)
+- **JetBrains feature that helped:** (Henil to fill in)
+- **Commit:** "Add pipeline for clean round records" on `feat/pipeline`
