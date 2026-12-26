@@ -1,12 +1,28 @@
 # Scouting brief
 
-Tells VALORANT coaches which opponent tendencies are likely to repeat, and which are probably noise.
+A project to tell VALORANT coaches which opponent tendencies are likely to repeat, and which are probably noise.
 
-Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1. Work in progress.
+Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
+
+## Status
+
+Work in progress. What exists today is the research behind the tool: Python scripts that read the match data and test which team habits predict the next match. The results are in [docs/FINDINGS.md](docs/FINDINGS.md). There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `research/` | Scripts that extract rounds from the match data and test predictions |
+| `scripts/` | `check_no_data.py`, which stops match data from being committed |
+| `tests/` | Tests, using made-up data only |
+| `docs/` | Plan, data notes, findings and prompts |
+| `.githooks/` | Pre-commit hook that runs the data check |
+
+Working files made from the match data go in `.data/`, which git ignores.
 
 ## Run it
 
-Needs Python 3.11+ and Node 20+.
+Needs Python 3.11+. The tests run without the match data; the research scripts need it.
 
 ```
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git   # next to this folder
@@ -17,6 +33,7 @@ python -m venv .venv
 source .venv/bin/activate       # macOS or Linux
 pip install -r requirements.txt
 python -m pytest
+python scripts/check_no_data.py --all   # checks that no match data is tracked by git
 ```
 
 If the match data is somewhere else, set `STL_DATA_DIR` to its folder.
@@ -24,12 +41,16 @@ If the match data is somewhere else, set `STL_DATA_DIR` to its folder.
 ### Research scripts
 
 ```
-python research/extract.py      # all matches, about 6 minutes on 2 cores
+python research/extract.py 6    # quick try on the 6 largest files
+python research/extract.py      # all matches, about 4 minutes on 8 cores, 13 on 2 (estimate)
 python research/baselines.py    # run before the ones below
 python research/holdout.py
 python research/utility.py
 python research/pooling.py
+python research/timing.py
 ```
+
+`extract.py` skips matches it has already done. If a file fails, it is not saved, and the next run tries it again.
 
 ## Licence and credits
 

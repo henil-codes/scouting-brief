@@ -17,6 +17,7 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter. Its `R
 | Plant, defuse, explosion | `player-completed-plantBomb`, `-defuseBomb`, `-explodeBomb` |
 | Round winner and how | `team-won-round`, `actor.state.round.winType` |
 | Ability cast | `player-used-ability` |
+| Active or bench player | `participation_status` in `meta/rosters.csv` |
 | Round clock | event time minus the `round-ended-freezetime` time |
 
 ## Traps
@@ -28,7 +29,11 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter. Its `R
 - Use supplement casts with `quality == "ok"` and `in_grid == true`.
 - Join on IDs, not names. Teams get renamed and some share a name.
 - VCT Americas 2025 was sampled once a second, so cast positions there are rougher.
-- Rounds 1 and 13 are pistol rounds. Leave them out of buy-based measures.
+- Pistol rounds are round 1 and the first round after the sides swap. That is usually round 13, but it is 14 or 15 in 11 maps, so do not hard-code it. Leave pistol rounds out of buy-based measures.
+- Bench players are listed in the round state, so some rounds show 11 or 12 people. Keep only players whose `participation_status` is `active` in `meta/rosters.csv`, matched on series, game and player. Dropping those rounds instead loses 47 valid maps.
+- Void rounds have no winner and do not count in the score, but they use up a round number. Skip them and renumber.
+- A few rounds are awarded without being played. Their `team-won-round` arrives before `round-ended-freezetime`, so attach each win to the round number in its own state, not to the latest round seen. The score at the end of freeze time already includes the point.
+- Wins can be rolled back by `team-!won-round`.
 - Units are centimetres. `view` is a 3D direction vector.
 
 ## Not in the data

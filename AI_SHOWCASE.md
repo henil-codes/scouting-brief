@@ -9,11 +9,22 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 
 ## Log
 
-### YYYY-MM-DD: what I worked on
+### 2026-12-25 to 2026-12-26: setup check and data fixes
 
-- **Goal:**
-- **Prompt:**
+- **Goal:** Check that the setup and the research results can be trusted before building the pipeline.
+- **Prompt:** (shortened)
+  > Read CLAUDE.md and everything in docs/. Check that Python, Node, git hooks and STL_DATA_DIR work. Run the tests and `python research/extract.py 6`. Tell me what is broken or unclear. Don't build anything yet.
+
+  > Fix the problems from your setup check before we build the pipeline. Plan first. [...] List the 24 maps with score differences and show how you counted. A separate check found only 3 after fix 1 [...] If you agree, recover the winner from the next round's score where possible. [...] Run all tests, then show me the changes before committing.
 - **What the agent did:**
+  - Its setup check found that 47 valid maps were being dropped, because bench players were counted as players.
+  - It also reported 24 maps that did not match the official score. A separate check in a Claude chat corrected this: only 3 maps had a missing winner. The agent had counted void rounds, which never count in the score.
+  - Following that up showed why the winners were missing: some wins were being written onto the previous round. Three other rounds had the wrong winner because of it.
+  - Checking the round numbers then showed that the second pistol round is not always round 13. In 11 maps it is round 14 or 15.
+  - After the fixes, all 1,983 maps (40,595 rounds) match the official scores. It also added a hold-out test for timing, a stricter leak checker and more tests.
 - **What I changed or rejected, and why:**
-- **JetBrains feature that helped:**
-- **Commit:**
+  - I asked for a hold-out test that predicts first-kill time and plant time as numbers, and made timing context only, with no verdict.
+  - I asked for extra safety checks against committing match data.
+  - I asked for help keeping this log.
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** "Fix dropped maps, round winners and pistol rounds" on `fix/setup-check`

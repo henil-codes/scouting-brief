@@ -6,7 +6,7 @@ Coaches have little time before a match. A pattern seen over a few rounds often 
 
 ## Must have
 
-1. **Tendency cards:** raw gap, expected gap next match, sample size, verdict.
+1. **Tendency cards:** raw gap, expected gap next match, sample size, verdict (including "Not enough data").
 2. **Proof page:** the hold-out test, so judges can see why verdicts can be trusted.
 3. **Rounds to review:** 3-8 rounds per tendency, with map, round number and time in the round.
 4. **Operator profile:** how often a team holds one on full buys, by side, and where its Operator kills happen.
@@ -27,9 +27,14 @@ The app's JSON holds rates, counts, grouped map cells and round references. It h
 
 ## Verdicts
 
+- States: Prepare, Watch, Ignore, and **Not enough data**.
+- **Not enough data** means there is too little evidence to give any verdict, for example a map with few recorded rounds. It is not the same as Ignore, which says we looked and expect the habit to fade. Show the sample size and no expected gap. Choose the minimum on earlier matches, like the other cut-offs. Summit needs this today: 65 rounds in the whole data set.
+- Start with Operator use and early ability use. They are the habits that predicted the next match best.
+- Timing (first kill, plant) is context only: show it with its sample size, but give it no verdict. See `FINDINGS.md`.
+
 - Expected rate = (team hits + K x league rate) / (team rounds + K). K controls how strongly small samples are pulled to the league average.
 - Choose K per measure on earlier matches and score it on later ones.
-- Choose the Prepare / Watch / Ignore cut-offs the same way. Do not pick them by eye.
+- Choose the Prepare / Watch / Ignore / Not enough data cut-offs the same way. Do not pick them by eye.
 - Warn when the roster has changed or the evidence is old.
 
 ## Schedule

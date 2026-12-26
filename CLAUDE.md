@@ -23,6 +23,8 @@ Read before working on the matching area:
 ## Product decisions
 
 - Show both the raw gap from the league average and the smaller gap to expect next match.
+- Verdicts start with Operator use and early ability use. Timing (first kill, plant) is context only and gets no verdict.
+- When there is too little evidence, say "Not enough data" instead of giving a verdict.
 - Say "tendency", not "weakness". Label estimates as estimates.
 - No backend or database. Python writes JSON files, the React app reads them.
 - Out of scope: animated plans, player routes, lineup or credit checker, what-if switches, landing-zone prediction. If asked for one, say what it would delay.
@@ -40,6 +42,7 @@ Read before working on the matching area:
 python scripts/check_no_data.py --all    # must pass before every push
 python -m pytest
 python research/extract.py 6             # quick run on the 6 largest files
+python research/timing.py                # timing hold-out test, needs baselines.py first
 ```
 
 Add new commands here as you create them.
@@ -49,4 +52,4 @@ Add new commands here as you create them.
 - Small steps. Plan first when a change touches more than two files.
 - Use only earlier matches when testing a prediction. Looking at later ones makes results falsely good.
 - Run the tests before saying something is done, and say plainly when something fails.
-- After a meaningful step, suggest an honest entry for `AI_SHOWCASE.md`. Never make up prompts, results or JetBrains features used.
+- After each finished step, draft the `AI_SHOWCASE.md` entry and update `README.md` if commands or features changed, then show Henil both before committing. Never make up prompts, results or JetBrains features used.
