@@ -39,6 +39,21 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - Built the `pipeline/` package and its tests on made-up matches. It then broke 22 rules on purpose, one at a time. Two were not caught at first, so it tightened those tests until all 22 were.
   - Compared every round with the research output: 40,595 rounds and 1,983 maps, with the same winners, sides, players and kill counts, and no map that differs from the official score.
   - That comparison also exposed a mistake of its own: no round was marked as awarded without play, because the made-up test did not match how the real feed times those events. It fixed the code and the test.
-- **What I changed or rejected, and why:** (Henil to fill in)
-- **JetBrains feature that helped:** (Henil to fill in)
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job.
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add pipeline for clean round records" on `feat/pipeline`
+
+### 2026-12-26: tendency engine
+
+- **Goal:** Give each opponent tendency a verdict (Prepare, Watch, Ignore or Not enough data), and test honestly how often the verdicts hold up.
+- **Prompt:**
+  > Plan, then build the tendency engine described under "Verdicts" in docs/PLAN.md. Start with Operator use and early ability use; timing is context only, with no verdict. Include the "Not enough data" state. Reproduce the hold-out results in docs/FINDINGS.md, then choose the verdict cut-offs on earlier matches and score them on later ones. Explain the result to me in plain words.
+- **What the agent did:**
+  - Rebuilt the predictions on the clean records. All seven match the research scripts exactly.
+  - Chose the cut-offs on the earlier 408 matches only, then scored them once on the later 409. Prepare repeated 68-71% of the time. That is better than luck (about 50%) but short of the 75% target, and it reported the miss instead of adjusting the rule afterwards.
+  - Found that "same side of the average again" is not a coin flip for rare habits, so every hit rate is shown next to what luck would give.
+  - Found that attacking Operator use doubled between the two halves, which may explain part of the shortfall.
+  - Wrote tests on made-up matches, including one that fails if later matches influence the cut-offs. It then broke 27 rules on purpose. Three were not caught at first: two needed new tests and one turned out to be code that did nothing, so it was removed.
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** "Add tendency engine with tested verdicts" on `feat/engine`

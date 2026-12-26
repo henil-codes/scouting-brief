@@ -6,13 +6,14 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. Two parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), and the pipeline, which turns the match files into clean round records. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
+Work in progress. Three parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, and the engine, which gives each tendency a verdict. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
 
 ## Folders
 
 | Folder | What is in it |
 | --- | --- |
 | `pipeline/` | Python package that turns match files into clean, typed round records |
+| `pipeline/engine/` | Verdicts for each tendency, and the test of how often they hold up |
 | `research/` | Scripts that extract rounds from the match data and test predictions |
 | `scripts/` | `check_no_data.py`, which stops match data from being committed |
 | `tests/` | Tests, using made-up data only |
@@ -49,6 +50,23 @@ python -m pipeline      # all matches, a few minutes on 8 cores
 It writes one file per match to `.data/clean/`, skips matches it has already done, and starts over if the pipeline code or the lookup tables change. At the end it lists every round it left out and why, and checks the totals against the official scores and `docs/FINDINGS.md`. It exits with an error if anything does not match.
 
 To use the rounds from Python: `from pipeline.store import read_rounds`. The fields are described in `pipeline/schema.py`.
+
+### Engine
+
+```
+python -m pipeline.engine    # about 10 seconds, run the pipeline first
+```
+
+It chooses the verdict cut-offs on the earlier half of the matches, scores them once on the later half, and then judges every team. It writes `settings.json`, `proof.json` and `tendencies.json` to `.data/engine/`, and exits with an error if the hold-out results differ from `docs/FINDINGS.md`.
+
+| Verdict | Meaning |
+| --- | --- |
+| Prepare | Similar habits repeated in at least 3 of 4 next matches in the earlier half, and in about 7 of 10 in the later half |
+| Watch | A noticeable gap that may or may not repeat |
+| Ignore | Close to the league average, or not much better than luck |
+| Not enough data | Fewer than 20 rounds of the team, or too few league rounds on that map |
+
+Timing (first kill, plant) is listed as context, with no verdict.
 
 ### Research scripts
 
