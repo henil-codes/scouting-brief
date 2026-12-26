@@ -6,12 +6,13 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. What exists today is the research behind the tool: Python scripts that read the match data and test which team habits predict the next match. The results are in [docs/FINDINGS.md](docs/FINDINGS.md). There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
+Work in progress. Two parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), and the pipeline, which turns the match files into clean round records. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
 
 ## Folders
 
 | Folder | What is in it |
 | --- | --- |
+| `pipeline/` | Python package that turns match files into clean, typed round records |
 | `research/` | Scripts that extract rounds from the match data and test predictions |
 | `scripts/` | `check_no_data.py`, which stops match data from being committed |
 | `tests/` | Tests, using made-up data only |
@@ -22,7 +23,7 @@ Working files made from the match data go in `.data/`, which git ignores.
 
 ## Run it
 
-Needs Python 3.11+. The tests run without the match data; the research scripts need it.
+Needs Python 3.11+. The tests run without the match data; the pipeline and the research scripts need it.
 
 ```
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git   # next to this folder
@@ -37,6 +38,17 @@ python scripts/check_no_data.py --all   # checks that no match data is tracked b
 ```
 
 If the match data is somewhere else, set `STL_DATA_DIR` to its folder.
+
+### Pipeline
+
+```
+python -m pipeline 6    # quick try on the 6 largest files
+python -m pipeline      # all matches, a few minutes on 8 cores
+```
+
+It writes one file per match to `.data/clean/`, skips matches it has already done, and starts over if the pipeline code or the lookup tables change. At the end it lists every round it left out and why, and checks the totals against the official scores and `docs/FINDINGS.md`. It exits with an error if anything does not match.
+
+To use the rounds from Python: `from pipeline.store import read_rounds`. The fields are described in `pipeline/schema.py`.
 
 ### Research scripts
 
