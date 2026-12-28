@@ -6,7 +6,7 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. Five parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, the export, which writes the files the app reads, and the app. In the app you choose an opponent and a map, and see its tendencies ranked by verdict, with rounds to review. [docs/PLAN.md](docs/PLAN.md) describes what is still planned.
+Work in progress. Five parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, the export, which writes the files the app reads, and the app. In the app you choose an opponent and a map, and see its tendencies ranked by verdict, with rounds to review, how often it holds an Operator and where its Operator kills happen, and where it uses early abilities compared with the league. [docs/PLAN.md](docs/PLAN.md) describes what is still planned.
 
 ## Folders
 
@@ -115,6 +115,13 @@ npm run build:real   # builds to dist/real/
 `dist/real/` contains the exported match data. Git ignores it. Do not upload it anywhere without a password that also covers the data files. The other commands never read `public/data/`.
 
 Cards are ordered by verdict, then by the expected gap divided by the smallest gap worth a coach's time. That is what makes Operator use (a share) and abilities (a count) comparable.
+
+Below the cards are two sections drawn on plain grids of 20 m squares, with no Riot assets:
+
+- **Operator profile:** how often the team holds an Operator on a full buy, per side, and how many Operator kills came from each square. These are counts, with no verdict.
+- **Early utility map:** the team's share of early abilities used from each square, minus the league's share. It describes past rounds and is not a forecast, so it has no verdict. The comparison is hidden where the card says "Not enough data".
+
+A few recorded positions are far outside the map. The grid keeps the largest group of touching squares and says how many events it leaves out. It is not lined up with the in-game minimap.
 
 ### Research scripts
 

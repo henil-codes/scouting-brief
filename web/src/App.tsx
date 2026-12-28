@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Brief } from "./components/Brief";
 import { MapPicker, TeamPicker } from "./components/Pickers";
-import type { Index, Proof, TeamFile } from "./data/types";
+import type { Index, LeagueMap, Proof, TeamFile } from "./data/types";
 import { useJson } from "./data/useJson";
 import { select, useSelection } from "./lib/selection";
 
@@ -43,6 +43,7 @@ function Scouting({ index, proof }: { readonly index: Index; readonly proof: Pro
   // Changing opponent keeps the map if the new one has played it. Otherwise use its most played.
   const map = (maps.find((m) => m.map === selection.map) ?? maps[0])?.map;
   const team = useJson<TeamFile>(entry ? `teams/${entry.id}.json` : null);
+  const league = useJson<LeagueMap>(map === undefined ? null : `maps/${map}.json`);
 
   return (
     <>
@@ -68,7 +69,7 @@ function Scouting({ index, proof }: { readonly index: Index; readonly proof: Pro
       ) : team.status === "loading" || map === undefined ? (
         <Message>Loading&hellip;</Message>
       ) : (
-        <Brief index={index} proof={proof} team={team.data} map={map} />
+        <Brief index={index} proof={proof} team={team.data} map={map} league={league} />
       )}
     </>
   );

@@ -1,18 +1,23 @@
-import type { Index, Proof, TeamFile, VerdictMeasure } from "../data/types";
+import type { Index, LeagueMap, Proof, TeamFile, VerdictMeasure } from "../data/types";
+import type { Loaded } from "../data/useJson";
 import { formatDate, mapName, plural } from "../lib/format";
-import { cutoffFor, isContext, rank } from "../lib/rank";
+import { frameOf } from "../lib/grid";
+import { cutoffFor, isContext, rank, type VerdictTendency } from "../lib/rank";
+import { OperatorProfile } from "./OperatorProfile";
 import { TendencyCard } from "./TendencyCard";
 import { TimingContext } from "./TimingContext";
+import { UtilityMap } from "./UtilityMap";
 
 interface Props {
   readonly index: Index;
   readonly proof: Proof;
   readonly team: TeamFile;
   readonly map: string;
+  readonly league: Loaded<LeagueMap>;
 }
 
 /** Everything about one opponent on one map. */
-export function Brief({ index, proof, team, map }: Props) {
+export function Brief({ index, proof, team, map, league }: Props) {
   const here = team.tendencies.filter((t) => t.map === map);
   const cards = rank(here, proof.cutoffs);
   const prepare = cards.filter((t) => t.verdict === "Prepare").length;
@@ -40,7 +45,31 @@ export function Brief({ index, proof, team, map }: Props) {
           ))}
         </div>
       </section>
+      <Places key={`${team.id}-${map}`} index={index} team={team} map={map} league={league} cards={cards} />
       <TimingContext tendencies={here.filter(isContext)} measures={index.measures} />
+    </>
+  );
+}
+
+interface PlacesProps extends Pick<Props, "index" | "team" | "map" | "league"> {
+  readonly cards: readonly VerdictTendency[];
+}
+
+/** The two sections that need the league's map file. Without it the cards still work. */
+function Places({ index, team, map, league, cards }: PlacesProps) {
+  const totals = team.maps.find((m) => m.map === map);
+  if (!totals) return null;
+  if (league.status !== "ready")
+    return (
+      <p role={league.status === "failed" ? "alert" : "status"} className="mt-10 text-muted">
+        {league.status === "failed" ? "The map file could not be loaded, so there are no map views." : "Loading the map\u2026"}
+      </p>
+    );
+  const frame = frameOf(league.data);
+  return (
+    <>
+      <OperatorProfile team={totals} frame={frame} tendencies={cards} />
+      <UtilityMap team={totals} league={league.data} frame={frame} cellSize={index.cell_size_m} tendencies={cards} />
     </>
   );
 }

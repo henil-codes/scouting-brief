@@ -9,7 +9,7 @@
     "build:real": "tsc --noEmit && vite build --mode real",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:real": "vitest run --mode real src/test/everyFile.test.tsx"
+    "test:real": "vitest run --mode real src/test/everyFile"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
