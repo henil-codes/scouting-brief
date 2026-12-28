@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
-from pipeline.schema import Round
+from pipeline.schema import Cast, Round
 
 Side = Literal["attack", "defence"]
 
@@ -61,6 +61,12 @@ class Match:
     names: dict[str, str] = field(default_factory=dict)  # team id -> name at the time
 
 
+def early_casts(r: Round, team_id: str) -> list[Cast]:
+    """Abilities used by the team's active players in the first 20 seconds."""
+    active = {p.id for p in r.players if p.team_id == team_id}
+    return [c for c in r.casts if 0 <= c.t <= EARLY_SECONDS and c.player_id in active]
+
+
 def observe(r: Round) -> list[tuple[Key, float]]:
     """The values one round adds. A measure that does not apply to the round adds nothing."""
     team_of = {p.id: p.team_id for p in r.players}
@@ -73,8 +79,7 @@ def observe(r: Round) -> list[tuple[Key, float]]:
         mine = [p for p in r.players if p.team_id == team]
         if not r.pistol and sum(p.loadout_value for p in mine) >= FULL_BUY:
             out.append((Key(team, r.map, side, OPERATOR.id), float(any("operator" in p.items for p in mine))))
-        early = sum(1 for c in r.casts if 0 <= c.t <= EARLY_SECONDS and team_of.get(c.player_id) == team)
-        out.append((Key(team, r.map, side, EARLY_ABILITIES.id), float(early)))
+        out.append((Key(team, r.map, side, EARLY_ABILITIES.id), float(len(early_casts(r, team)))))
         if fights:
             out.append((Key(team, r.map, side, FIRST_KILL.id), min(*fights, FIRST_KILL_CAP)))
     # Plants the feed credits only to a team are left out, as in docs/FINDINGS.md.
