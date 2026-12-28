@@ -48,6 +48,11 @@ python -m pipeline.engine                # verdict cut-offs, hold-out scores and
 python -m pipeline.export                # app data to web/public/data/
 python -m pipeline.export.synthetic      # recreate fixtures/synthetic/ after changing the export
 python scripts/check_types.py            # JSON against web/src/data/types.ts, needs npm install in web/
+cd web && npm run dev                    # app on the made-up data
+cd web && npm run dev:real               # app on web/public/data/, local only
+cd web && npm test                       # app tests on the made-up data
+cd web && npm run test:real              # every real opponent and map, about 15 seconds
+cd web && npm run build                  # typecheck and build to web/dist/synthetic/
 python research/extract.py 6             # quick run on the 6 largest files
 python research/timing.py                # timing hold-out test, needs baselines.py first
 ```

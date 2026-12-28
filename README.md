@@ -6,7 +6,7 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. Four parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, and the export, which writes the files the app will read. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
+Work in progress. Five parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, the export, which writes the files the app reads, and the app. In the app you choose an opponent and a map, and see its tendencies ranked by verdict, with rounds to review. [docs/PLAN.md](docs/PLAN.md) describes what is still planned.
 
 ## Folders
 
@@ -15,7 +15,7 @@ Work in progress. Four parts exist today: the research, which tests which team h
 | `pipeline/` | Python package that turns match files into clean, typed round records |
 | `pipeline/engine/` | Verdicts for each tendency, and the test of how often they hold up |
 | `pipeline/export/` | Writes the app's JSON files: totals, grouped map cells and rounds to review |
-| `web/` | The app. So far only the TypeScript types of its data, in `src/data/types.ts` |
+| `web/` | The app, in React and TypeScript. The types of its data are in `src/data/types.ts` |
 | `fixtures/synthetic/` | Made-up data in the same format, so the app runs without the match data |
 | `research/` | Scripts that extract rounds from the match data and test predictions |
 | `scripts/` | `check_no_data.py`, which stops match data from being committed, and `check_types.py`, which checks the app's JSON against its TypeScript types |
@@ -91,6 +91,30 @@ The first command writes to `web/public/data/`, which git ignores:
 | `proof.json` | The cut-offs and how the verdicts did on later matches |
 
 Map cells are 20 m squares with a count. The files hold no exact positions and no player names. `web/src/data/types.ts` explains every field.
+
+### App
+
+Needs Node 20.19+. It runs on the made-up data, so the match data is not needed.
+
+```
+cd web
+npm install
+npm run dev          # opens on the made-up data
+npm test             # tests, on the made-up data
+npm run build        # typecheck, then build to dist/synthetic/
+```
+
+With the match data, run `python -m pipeline.export` first, then:
+
+```
+npm run dev:real     # the same app on public/data/
+npm run test:real    # compares the screen with the files, for every opponent and map
+npm run build:real   # builds to dist/real/
+```
+
+`dist/real/` contains the exported match data. Git ignores it. Do not upload it anywhere without a password that also covers the data files. The other commands never read `public/data/`.
+
+Cards are ordered by verdict, then by the expected gap divided by the smallest gap worth a coach's time. That is what makes Operator use (a share) and abilities (a count) comparable.
 
 ### Research scripts
 

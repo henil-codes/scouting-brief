@@ -71,3 +71,18 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 - **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add app data types, export and synthetic fixtures" on `feat/app-data`
+
+### 2026-12-28: app interface
+
+- **Goal:** Let a coach choose an opponent and a map, and see the ranked tendencies with rounds to review.
+- **Prompt:**
+  > Build the React app in `web/` on the synthetic data: choose opponent and map, ranked tendency cards, rounds to review. Then test it with the real local JSON.
+- **What the agent did:**
+  - Built the app on the made-up files. Only commands ending in `:real` read the match data, so a normal build cannot contain it.
+  - Ranked the cards by verdict, then by expected gap compared with the smallest gap worth preparing for, because Operator use and abilities have different units.
+  - Wrote a test that draws every opponent on every map and compares the screen with the files. It passes on the made-up data and on the real data: 160 opponents, 7,629 tendencies.
+  - Checked the app in the browser, on a wide and a phone-sized screen and in the light and dark themes. That led to two fixes: weak contrast on the Prepare label in the dark theme, and map buttons that took too much room on a phone.
+  - Broke 16 rules on purpose, one at a time. Three were not caught at first, so it added tests for them.
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** Run widget (new Claude session), and in-built browser.
+- **Commit:** "Add app with ranked tendency cards" on `feat/app`
