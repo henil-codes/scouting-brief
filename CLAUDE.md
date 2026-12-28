@@ -33,6 +33,7 @@ Read before working on the matching area:
 
 - `research/`: tested exploratory scripts. Reference for logic, not product code.
 - `pipeline/`: typed Python 3.11+ package, tested with pytest
+- `web/src/data/types.ts` and `pipeline/export/schema.py`: the app's JSON, change both together
 - `web/`: React, TypeScript (strict), Vite, Tailwind, Canvas 2D, tested with Vitest
 - `fixtures/synthetic/`: made-up data so the app runs without the match data
 
@@ -44,6 +45,9 @@ python -m pytest
 python -m pipeline 6                     # clean rounds from the 6 largest files
 python -m pipeline                       # all matches, then checks totals
 python -m pipeline.engine                # verdict cut-offs, hold-out scores and team cards
+python -m pipeline.export                # app data to web/public/data/
+python -m pipeline.export.synthetic      # recreate fixtures/synthetic/ after changing the export
+python scripts/check_types.py            # JSON against web/src/data/types.ts, needs npm install in web/
 python research/extract.py 6             # quick run on the 6 largest files
 python research/timing.py                # timing hold-out test, needs baselines.py first
 ```

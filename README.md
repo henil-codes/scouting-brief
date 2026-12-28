@@ -6,7 +6,7 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. Three parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, and the engine, which gives each tendency a verdict. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
+Work in progress. Four parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, and the export, which writes the files the app will read. There is no app yet; [docs/PLAN.md](docs/PLAN.md) describes what is planned.
 
 ## Folders
 
@@ -14,8 +14,11 @@ Work in progress. Three parts exist today: the research, which tests which team 
 | --- | --- |
 | `pipeline/` | Python package that turns match files into clean, typed round records |
 | `pipeline/engine/` | Verdicts for each tendency, and the test of how often they hold up |
+| `pipeline/export/` | Writes the app's JSON files: totals, grouped map cells and rounds to review |
+| `web/` | The app. So far only the TypeScript types of its data, in `src/data/types.ts` |
+| `fixtures/synthetic/` | Made-up data in the same format, so the app runs without the match data |
 | `research/` | Scripts that extract rounds from the match data and test predictions |
-| `scripts/` | `check_no_data.py`, which stops match data from being committed |
+| `scripts/` | `check_no_data.py`, which stops match data from being committed, and `check_types.py`, which checks the app's JSON against its TypeScript types |
 | `tests/` | Tests, using made-up data only |
 | `docs/` | Plan, data notes, findings and prompts |
 | `.githooks/` | Pre-commit hook that runs the data check |
@@ -67,6 +70,27 @@ It chooses the verdict cut-offs on the earlier half of the matches, scores them 
 | Not enough data | Fewer than 20 rounds of the team, or too few league rounds on that map |
 
 Timing (first kill, plant) is listed as context, with no verdict.
+
+### App data
+
+```
+python -m pipeline.export                       # about 15 seconds, run the pipeline first
+python -m pipeline.export.synthetic             # recreates the made-up files, no match data needed
+cd web && npm install && cd ..                  # once, for the TypeScript compiler
+python scripts/check_types.py                   # checks the made-up files against the types
+python scripts/check_types.py web/public/data   # checks the real ones
+```
+
+The first command writes to `web/public/data/`, which git ignores:
+
+| File | What is in it |
+| --- | --- |
+| `index.json` | Teams, maps and measures to choose from |
+| `teams/{id}.json` | One team's tendencies, up to 8 rounds to review for each, Operator counts and map cells |
+| `maps/{map}.json` | The same counts and cells for the whole league, to compare with |
+| `proof.json` | The cut-offs and how the verdicts did on later matches |
+
+Map cells are 20 m squares with a count. The files hold no exact positions and no player names. `web/src/data/types.ts` explains every field.
 
 ### Research scripts
 

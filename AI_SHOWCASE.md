@@ -57,3 +57,17 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 - **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add tendency engine with tested verdicts" on `feat/engine`
+
+### 2026-12-28: app data
+
+- **Goal:** Fix the format of the files the app reads, before building the app, and have a made-up set that can be committed.
+- **Prompt:**
+  > Define the JSON the app needs as TypeScript types and a matching Python export. Totals and grouped cells only, no exact positions. Create a synthetic version in fixtures/synthetic/ with invented names.
+- **What the agent did:**
+  - Wrote the types in `web/src/data/types.ts` and the export in `pipeline/export/`. A script has the TypeScript compiler check the JSON files against the types, so the two sides cannot drift apart unnoticed.
+  - Made the synthetic files by inventing teams and rounds and running them through the real engine, so the numbers fit together.
+  - Compared the real export with the engine: all 7,629 tendencies are the same, the maps add up to 40,595 rounds, and the league's map cells equal the sum of the teams.
+  - Broke 22 rules on purpose, one at a time. The first run looked perfect only because one test was already failing. After fixing that test, 21 were caught, and it added a test for the last one.
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** "Add app data types, export and synthetic fixtures" on `feat/app-data`

@@ -12,12 +12,11 @@ from typing import Any
 
 import orjson
 
-from pipeline.engine.blend import choose_k
-from pipeline.engine.cards import Card, build_cards
-from pipeline.engine.evaluate import VERDICTS, Prediction, Score, compare, predictions, score
-from pipeline.engine.history import History, split, walk
+from pipeline.engine.cards import Card
+from pipeline.engine.evaluate import VERDICTS, Prediction, Score
 from pipeline.engine.measures import MEASURES, by_match
-from pipeline.engine.verdict import NOTICEABLE, Group, Settings, choose_settings, grouped
+from pipeline.engine.run import run
+from pipeline.engine.verdict import NOTICEABLE, Group, Settings
 from pipeline.paths import clean_dir
 from pipeline.store import read_rounds
 
@@ -37,32 +36,25 @@ def main() -> int:
     matches = by_match(read_rounds())
     if len(matches) < 2:
         raise SystemExit(f"No clean rounds in {clean_dir()}. Run `python -m pipeline` first.")
-    earlier, later = split(matches)
-    history = History()
-    past_cases = walk(earlier, history)
-    settings = choose_settings(past_cases)  # nothing after this line changes the settings
-    ks = {g: choose_k(cs) for g, cs in grouped(past_cases).items()}
-    next_cases = walk(later, history)
-    found = predictions([c for c in next_cases if (c.key.measure, c.key.side) in ks], ks)
-    scores = score(next_cases, settings)
-    cards = build_cards(matches, history, settings)
+    result = run(matches)
+    settings, comparison = result.settings, result.comparison
 
-    same = print_predictions(found)
-    print_settings(settings, len(earlier))
-    print_scores(scores, len(later))
-    comparison = compare(next_cases, settings)
+    same = print_predictions(result.predictions)
+    print_settings(settings, result.earlier_matches)
+    print_scores(result.scores, result.later_matches)
     if comparison:
         print(f"   Prepare, all measures: {comparison.prepare_repeated:.1%} of {comparison.prepare_cases:,}. Believing "
               f"every noticeable raw gap: {comparison.any_gap_repeated:.1%} of {comparison.any_gap_cases:,}")
-    print_cards(cards)
+    print_cards(result.cards)
     out = clean_dir().parent / "engine"
     out.mkdir(parents=True, exist_ok=True)
     _save(out / "settings.json", {
         "min_rounds": settings.min_rounds, "noticeable": NOTICEABLE,
         "groups": [{"measure": m, "side": s, "cutoffs": c} for (m, s), c in settings.groups.items()]})
-    _save(out / "proof.json", {"earlier_matches": len(earlier), "later_matches": len(later),
-                               "predictions": found, "verdicts": scores, "comparison": comparison})
-    _save(out / "tendencies.json", cards)
+    _save(out / "proof.json", {
+        "earlier_matches": result.earlier_matches, "later_matches": result.later_matches,
+        "predictions": result.predictions, "verdicts": result.scores, "comparison": comparison})
+    _save(out / "tendencies.json", result.cards)
     print(f"\nWrote settings.json, proof.json and tendencies.json to {out}")
     return 0 if same else 1
 
