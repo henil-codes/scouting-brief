@@ -3,9 +3,30 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "dev": "vite",
+    "dev:real": "vite --mode real",
+    "build": "tsc --noEmit && vite build",
+    "build:real": "tsc --noEmit && vite build --mode real",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:real": "vitest run --mode real src/test/everyFile.test.tsx"
   },
   "devDependencies": {
-    "typescript": "^7.1.2"
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
