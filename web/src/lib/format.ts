@@ -29,6 +29,14 @@ export function formatGap(measure: MeasureId, gap: number): string {
   return `${sign}${number} ${unit}`;
 }
 
+/** A share of all abilities, with one decimal because most squares hold a few percent. */
+export const formatShare = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+export function formatShareGap(gap: number): string {
+  const size = Math.abs(gap * 100).toFixed(1);
+  return `${Number(size) === 0 ? "" : gap > 0 ? "+" : "\u2212"}${size} pts`;
+}
+
 /** Rounded down, so the reviewer never starts after the moment. */
 export function formatClock(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));

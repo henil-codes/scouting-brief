@@ -10,6 +10,9 @@
   --accent: #2370cd;
   --on-accent: #ffffff;
   --raw: #8f8f8f;
+  --cell: #efefef;
+  --more: #257de0;
+  --less: #ec4647;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +25,9 @@
     --accent: #338ced;
     --on-accent: #0b0b0b;
     --raw: #858585;
+    --cell: #383838;
+    --more: #338ced;
+    --less: #eb6263;
   }
 }
 
@@ -34,6 +40,8 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-raw: var(--raw);
+  --color-more: var(--more);
+  --color-less: var(--less);
 }
 
 body {

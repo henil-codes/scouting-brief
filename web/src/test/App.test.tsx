@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 const chooseTeam = async (name: string) => userEvent.selectOptions(await screen.findByLabelText("Opponent"), name);
-const checkedMap = async () => (await screen.findByRole("radio", { checked: true })).closest("label")?.textContent?.toLowerCase();
+const checkedMap = async () => within(await screen.findByRole("group", { name: "Map" })).getByRole("radio", { checked: true }).closest("label")?.textContent?.toLowerCase();
 
 describe("App", () => {
   it("says the data is made up, and asks for an opponent", async () => {
@@ -80,6 +80,12 @@ describe("App", () => {
     const broken = render(<App />);
     expect((await screen.findByRole("alert")).textContent).toContain("opponent's file");
     broken.unmount();
+
+    serveData([`maps/${byRounds(first.maps)[0]}.json`]);
+    const noMap = render(<App />);
+    expect((await screen.findByRole("alert")).textContent).toContain("no map views");
+    expect(screen.getAllByRole("article").length).toBe(4);
+    noMap.unmount();
 
     serveData(["index.json"]);
     render(<App />);

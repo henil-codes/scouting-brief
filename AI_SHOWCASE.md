@@ -86,3 +86,18 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 - **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
 - **JetBrains feature that helped:** Run widget (new Claude session), and in-built browser.
 - **Commit:** "Add app with ranked tendency cards" on `feat/app`
+
+### 2026-12-28: Operator profile and utility map
+
+- **Goal:** Show how a team uses the Operator, and where it uses early abilities compared with the league, without any Riot assets.
+- **Prompt:**
+  > Add both. Draw the map from grouped positions on a plain grid. No Riot assets.
+- **What the agent did:**
+  - Added both sections from the grouped cells that were already exported, so the data format did not change.
+  - Looked at the real cells first. A few positions were far outside the map, so the grid leaves them out and says how many.
+  - Found that the largest difference on a map is typically 8.8 points with 20-39 rounds, but 4.5 with 100 or more. Much of what small samples show is chance, so the map gets no verdict, says so on screen, and hides the comparison where the card says "Not enough data".
+  - Extended the test that draws every opponent on every map: all kills and abilities must be on the grid or counted as left out. It passes on the made-up and the real data.
+  - Broke 15 rules on purpose, one at a time. Three were not caught at first, so it added checks for them.
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** "Add Operator profile and early utility map" on `feat/operator-utility-map`
