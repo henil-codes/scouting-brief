@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from check_no_data import problem
+from check_no_data import EXPORT_MARKER, problem
 
 
 @pytest.mark.parametrize("path,blob", [
@@ -25,6 +25,9 @@ from check_no_data import problem
     ("notes/package.json", b"{}"),
     ("web/package.json", b'{"seriesState": {}}'),
     ("fixtures/synthetic/copy.json", b'{"grid_event_id": "1"}'),
+    # A brief exported or printed from the app
+    ("docs/brief-team-map.md", b"# Scouting brief\n\n**Contains licensed match data. Do not publish"),
+    ("docs/brief.pdf", b"%PDF"),
 ])
 def test_blocks_match_data(path, blob):
     assert problem(path, blob)
@@ -42,3 +45,8 @@ def test_blocks_match_data(path, blob):
 ])
 def test_allows_project_files(path, blob):
     assert problem(path, blob) is None
+
+
+def test_knows_the_line_the_app_writes_into_exports():
+    credits = Path(__file__).resolve().parent.parent / "web/src/lib/credits.ts"
+    assert EXPORT_MARKER.decode() in credits.read_text(encoding="utf-8")

@@ -6,7 +6,7 @@ Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
 ## Status
 
-Work in progress. Five parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, the export, which writes the files the app reads, and the app. In the app you choose an opponent and a map, and see its tendencies ranked by verdict, with rounds to review, how often it holds an Operator and where its Operator kills happen, and where it uses early abilities compared with the league. [docs/PLAN.md](docs/PLAN.md) describes what is still planned.
+Work in progress. Five parts exist today: the research, which tests which team habits predict the next match ([docs/FINDINGS.md](docs/FINDINGS.md)), the pipeline, which turns the match files into clean round records, the engine, which gives each tendency a verdict, the export, which writes the files the app reads, and the app. In the app you choose an opponent and a map, and see its tendencies ranked by verdict, with rounds to review, how often it holds an Operator and where its Operator kills happen, and where it uses early abilities compared with the league. Tendencies that may repeat come with 2-3 ways to respond, a one-page brief can be printed or saved as Markdown, and a proof page shows how often the verdicts held up. [docs/PLAN.md](docs/PLAN.md) describes what is still planned.
 
 ## Folders
 
@@ -122,6 +122,15 @@ Below the cards are two sections drawn on plain grids of 20 m squares, with no R
 - **Early utility map:** the team's share of early abilities used from each square, minus the league's share. It describes past rounds and is not a forecast, so it has no verdict. The comparison is hidden where the card says "Not enough data".
 
 A few recorded positions are far outside the map. The grid keeps the largest group of touching squares and says how many events it leaves out. It is not lined up with the in-game minimap.
+
+The app has two more views:
+
+- **One-page brief:** the tendencies to prepare for or watch, with their numbers, ways to respond and 2 or 3 rounds to review. Print it, save it as PDF, or download or copy it as Markdown.
+- **Can you trust it?** The hold-out test from `proof.json`: how often each verdict repeated, next to what luck would give, and whether Prepare reached its target.
+
+The ways to respond are fixed texts in `web/src/lib/responses.ts`. They are general ideas with an assumption and a risk each, and were not tested on the data. Tendencies marked Ignore or "Not enough data" get none.
+
+A brief made with the real data contains licensed match data. The Markdown says so in its second line, and `check_no_data.py` blocks committing it, as well as any PDF.
 
 ### Research scripts
 

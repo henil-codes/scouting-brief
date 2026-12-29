@@ -49,6 +49,24 @@ body {
   color: var(--ink);
 }
 
+/* Paper is white, whatever the screen theme. */
+@media print {
+  :root {
+    color-scheme: light;
+    --page: #ffffff;
+    --surface: #ffffff;
+    --ink: #191919;
+    --muted: #555555;
+    --line: #cccccc;
+    --accent: #2370cd;
+    --on-accent: #ffffff;
+  }
+}
+
+@page {
+  margin: 11mm;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

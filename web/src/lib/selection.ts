@@ -1,17 +1,26 @@
 import { useSyncExternalStore } from "react";
 
+/** "cards" is the default, so it is left out of the address. */
+export type View = "cards" | "brief" | "proof";
+
 export interface Selection {
   readonly team: string | null;
   readonly map: string | null;
+  readonly view: View;
 }
 
 export function parseSelection(hash: string): Selection {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
-  return { team: params.get("team"), map: params.get("map") };
+  const view = params.get("view");
+  return { team: params.get("team"), map: params.get("map"), view: view === "brief" || view === "proof" ? view : "cards" };
 }
 
-export function selectionHash(team: string, map: string | null): string {
-  return `#${new URLSearchParams(map === null ? { team } : { team, map })}`;
+export function selectionHash({ team, map, view }: Selection): string {
+  const params = new URLSearchParams();
+  if (team !== null) params.set("team", team);
+  if (map !== null) params.set("map", map);
+  if (view !== "cards") params.set("view", view);
+  return `#${params}`;
 }
 
 function subscribe(onChange: () => void) {
@@ -24,6 +33,6 @@ export function useSelection(): Selection {
   return parseSelection(useSyncExternalStore(subscribe, () => window.location.hash));
 }
 
-export function select(team: string, map: string | null) {
-  window.location.hash = selectionHash(team, map);
+export function select(selection: Selection) {
+  window.location.hash = selectionHash(selection);
 }

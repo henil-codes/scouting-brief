@@ -97,6 +97,8 @@ describe("format", () => {
 });
 
 it("reads back the address it writes", () => {
-  expect(parseSelection(selectionHash("a&b=c", "salt works"))).toEqual({ team: "a&b=c", map: "salt works" });
-  expect(parseSelection("")).toEqual({ team: null, map: null });
+  const chosen = { team: "a&b=c", map: "salt works", view: "brief" } as const;
+  expect(parseSelection(selectionHash(chosen))).toEqual(chosen);
+  expect(parseSelection("")).toEqual({ team: null, map: null, view: "cards" });
+  expect(parseSelection("#view=other").view).toBe("cards");
 });

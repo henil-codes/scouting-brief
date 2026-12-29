@@ -101,3 +101,20 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 - **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** "Add Operator profile and early utility map" on `feat/operator-utility-map`
+
+### 2026-12-28: responses, one-page brief and proof page
+
+- **Goal:** Turn the verdicts into something a coach can take into a meeting, and show how far they can be trusted.
+- **Prompt:**
+  > Add response options, Markdown export, print view and the proof page. List the response options for me to review, since I need to judge whether they make sense in the game.
+- **What the agent did:**
+  - Wrote 2-3 response options for each of the 8 kinds of tendency, each with an assumption and a risk, and listed them for my review. They appear only for Prepare and Watch, and say that they are not tested on the data.
+  - Built the screen, print and Markdown versions of the brief from the same text, so they cannot disagree.
+  - Printed real briefs to PDF. Those with three or four tendencies ran to two pages, so it tightened the layout. After that, 24 of the fullest ones each fit on one page.
+  - Built the proof page from `proof.json`. It says that Prepare missed its 75% target.
+  - Made the leak checker block exported briefs and PDFs, because they contain match data.
+  - Extended the test that draws every opponent on every map to the brief and the Markdown.
+  - Broke 14 rules on purpose, one at a time. Four were not caught at first, so it added checks for them.
+- **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** (not committed yet) on `feat/brief-proof`

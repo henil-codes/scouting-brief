@@ -1,8 +1,9 @@
 import type { Index, LeagueMap, Proof, TeamFile, VerdictMeasure } from "../data/types";
 import type { Loaded } from "../data/useJson";
-import { formatDate, mapName, plural } from "../lib/format";
+import { formatDate, mapName } from "../lib/format";
 import { frameOf } from "../lib/grid";
 import { cutoffFor, isContext, rank, type VerdictTendency } from "../lib/rank";
+import { prepareSummary } from "../lib/sheet";
 import { OperatorProfile } from "./OperatorProfile";
 import { TendencyCard } from "./TendencyCard";
 import { TimingContext } from "./TimingContext";
@@ -20,7 +21,6 @@ interface Props {
 export function Brief({ index, proof, team, map, league }: Props) {
   const here = team.tendencies.filter((t) => t.map === map);
   const cards = rank(here, proof.cutoffs);
-  const prepare = cards.filter((t) => t.verdict === "Prepare").length;
   return (
     <>
       <section aria-labelledby="tendencies" className="mt-8">
@@ -28,10 +28,7 @@ export function Brief({ index, proof, team, map, league }: Props) {
           {team.name} on {mapName(map)}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {prepare === 0
-            ? "Nothing here is reliable enough to prepare for."
-            : `${plural(prepare, "tendency", "tendencies")} to prepare for.`}{" "}
-          Last match {formatDate(team.newest_match)}. Data up to {formatDate(index.newest_match)}.
+          {prepareSummary(cards)} Last match {formatDate(team.newest_match)}. Data up to {formatDate(index.newest_match)}.
         </p>
         <div className="mt-4 space-y-4">
           {cards.map((t) => (
