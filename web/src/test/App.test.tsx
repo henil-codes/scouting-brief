@@ -17,6 +17,7 @@ const byRounds = (maps: Index["maps"]) => [...maps].sort((a, b) => b.rounds - a.
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
+  window.localStorage.clear();
   serveData();
 });
 
@@ -29,6 +30,27 @@ describe("App", () => {
     expect(await screen.findByText("Synthetic data.")).toBeTruthy();
     expect(screen.getByText("Choose an opponent to see its tendencies.")).toBeTruthy();
     expect(screen.queryByRole("article")).toBeNull();
+  });
+
+  it("welcomes a first-time visitor with a working example", async () => {
+    render(<App />);
+    await userEvent.click(await screen.findByRole("link", { name: "Show me an example" }));
+    expect((await screen.findAllByRole("article")).length).toBe(4);
+    expect(window.location.hash).toBe(`#team=${index.example!.team}&map=${index.example!.map}`);
+    expect(screen.getByText(/gaps like this repeated little more often than luck/)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "New here?" })).toBeNull();
+  });
+
+  it("remembers that the welcome was hidden, and keeps the guide in the menu", async () => {
+    const visit = render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: "Hide this" }));
+    expect(screen.queryByRole("region", { name: "New here?" })).toBeNull();
+    visit.unmount();
+    render(<App />);
+    await screen.findByLabelText("Opponent");
+    expect(screen.queryByRole("region", { name: "New here?" })).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "How to read this" }));
+    expect(await screen.findByRole("heading", { name: "How to read a card" })).toBeTruthy();
   });
 
   it("opens an opponent on its most played map", async () => {

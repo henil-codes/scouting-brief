@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Brief } from "./components/Brief";
 import { BriefSheet } from "./components/BriefSheet";
+import { Guide } from "./components/Guide";
 import { MapPicker, TeamPicker } from "./components/Pickers";
 import { ProofPage } from "./components/ProofPage";
+import { Welcome } from "./components/Welcome";
 import type { Index, LeagueMap, Proof, TeamFile } from "./data/types";
 import { useJson } from "./data/useJson";
 import { GRID_CREDIT, RIOT_NOTICE } from "./lib/credits";
@@ -37,6 +39,8 @@ export function App() {
           <Message>Loading&hellip;</Message>
         ) : selection.view === "proof" ? (
           <ProofPage index={index.data} proof={proof.data} />
+        ) : selection.view === "guide" ? (
+          <Guide index={index.data} proof={proof.data} selection={selection} />
         ) : (
           <Scouting index={index.data} proof={proof.data} selection={selection} />
         )}
@@ -50,6 +54,7 @@ const VIEWS: readonly (readonly [View, string])[] = [
   ["cards", "Tendencies"],
   ["brief", "One-page brief"],
   ["proof", "Can you trust it?"],
+  ["guide", "How to read this"],
 ];
 
 function Navigation({ selection }: { readonly selection: Selection }) {
@@ -85,6 +90,7 @@ function Scouting({ index, proof, selection }: ScoutingProps) {
 
   return (
     <>
+      {selection.team === null && <Welcome example={index.example} selection={selection} />}
       <div className="mt-6 space-y-4 print:hidden">
         <TeamPicker teams={index.teams} value={entry?.id ?? null} onChange={(id) => select({ ...selection, team: id, map: map ?? null })} />
         {entry && map !== undefined && (
@@ -134,7 +140,7 @@ function Message({ children, alert = false }: { readonly children: ReactNode; re
 function Footer({ view }: { readonly view: View }) {
   return (
     <footer className="mt-12 space-y-2 border-t border-line pt-4 text-xs text-muted print:mt-2 print:space-y-0 print:pt-1 print:text-[6.5pt]">
-      {view !== "proof" && (
+      {(view === "cards" || view === "brief") && (
         <p>
           The league average includes this team's own rounds. {view === "cards" ? "Cards" : "Tendencies"} are ordered by
           verdict, then by expected gap compared with the smallest gap worth preparing for. Numbers are rounded, so a gap

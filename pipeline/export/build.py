@@ -13,7 +13,7 @@ from pipeline.engine.run import Result, run
 from pipeline.engine.verdict import NOTICEABLE, PREPARE_TARGET
 from pipeline.export.collect import CELL_CM, Collector, pick
 from pipeline.export.schema import (
-    CutoffRow, Index, MapRounds, MapTotals, Proof, ReviewRound, TeamEntry, TeamFile, Tendency)
+    CutoffRow, Example, Index, MapRounds, MapTotals, Proof, ReviewRound, TeamEntry, TeamFile, Tendency)
 from pipeline.schema import Round
 
 DECIMALS = 4
@@ -30,7 +30,8 @@ def build(rounds: Iterable[Round], *, synthetic: bool) -> dict[str, Any]:
     teams = _teams(matches, result.cards, collector)
     index = Index(
         synthetic, _day(matches[-1]), CELL_CM // 100, tuple(MEASURES.values()), _map_rounds(leagues, both_teams=True),
-        tuple(TeamEntry(t.id, t.name, t.newest_match, _map_rounds(t.maps)) for t in teams))
+        tuple(TeamEntry(t.id, t.name, t.newest_match, _map_rounds(t.maps)) for t in teams),
+        _example(teams))
     return {"index.json": index, "proof.json": _proof(result),
             **{f"maps/{m.map}.json": m for m in leagues}, **{f"teams/{t.id}.json": t for t in teams}}
 
@@ -52,6 +53,26 @@ def _teams(matches: Sequence[Match], cards: Sequence[Card], collector: Collector
     files = [TeamFile(team, m.names[team], _day(m), tuple(by_team[team]), collector.team_maps(team))
              for team, m in latest.items()]
     return sorted(files, key=lambda t: (t.name.lower(), t.id))
+
+
+def _example(teams: Sequence[TeamFile]) -> Example | None:
+    """An opponent and map for first-time visitors: something to prepare for next to a large gap that is expected to fade.
+
+    Both on one measure would confuse, because the two sides have different cut-offs. Warnings and
+    missing verdicts would distract. Among the rest, the largest fading gap wins.
+    """
+    found: list[tuple[float, str, str]] = []
+    for team in teams:
+        for map in {t.map for t in team.tendencies}:
+            cards = [t for t in team.tendencies if t.map == map and t.verdict is not None]
+            fading = [t for t in cards if t.reason == "expected to fade"]
+            prepare = {t.measure for t in cards if t.verdict == "Prepare"}
+            if (not fading or not prepare or prepare & {t.measure for t in fading}
+                    or any(t.warnings or t.verdict == "Not enough data" for t in cards)):
+                continue
+            size = max(abs(t.raw_gap or 0) / NOTICEABLE[t.measure] for t in fading)
+            found.append((-size, team.id, map))
+    return Example(*min(found)[1:]) if found else None
 
 
 def _tendency(c: Card, collector: Collector) -> Tendency:

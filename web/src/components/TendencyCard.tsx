@@ -14,12 +14,14 @@ const BADGE: Record<Verdict, string> = {
 
 interface Props {
   readonly tendency: VerdictTendency;
+  /** How such verdicts did in the hold-out test. Not shown without a verdict. */
+  readonly record: string | null;
   readonly cutoff: Cutoff | undefined;
   readonly minRounds: number;
   readonly scale: number;
 }
 
-export function TendencyCard({ tendency: t, cutoff, minRounds, scale }: Props) {
+export function TendencyCard({ tendency: t, record, cutoff, minRounds, scale }: Props) {
   const title = `${SIDE[t.side]}: ${tendencyTitle(t)}`;
   return (
     <article aria-label={title} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
@@ -43,6 +45,7 @@ export function TendencyCard({ tendency: t, cutoff, minRounds, scale }: Props) {
             {formatAverage(t.measure, t.league_average)} over {formatCount(t.league_rounds)}.
           </p>
           <GapBars tendency={t} scale={scale} />
+          {record !== null && <p className="mt-2 text-sm text-muted">{record}</p>}
         </>
       )}
       <Warnings tendency={t} />

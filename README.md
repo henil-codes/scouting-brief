@@ -85,7 +85,7 @@ The first command writes to `web/public/data/`, which git ignores:
 
 | File | What is in it |
 | --- | --- |
-| `index.json` | Teams, maps and measures to choose from |
+| `index.json` | Teams, maps and measures to choose from, and an example opponent for first-time visitors |
 | `teams/{id}.json` | One team's tendencies, up to 8 rounds to review for each, Operator counts and map cells |
 | `maps/{map}.json` | The same counts and cells for the whole league, to compare with |
 | `proof.json` | The cut-offs and how the verdicts did on later matches |
@@ -96,7 +96,7 @@ Map cells are 20 m squares with a count. The files hold no exact positions and n
 
 Needs Node 20.19+. It runs on the made-up data, so the match data is not needed.
 
-To see a large gap being downgraded, open Spare Buttons on Lanternfall. Its Operator use on defence looks far from the average over a few rounds, but the verdict is Ignore.
+To see a large gap being downgraded, press "Show me an example" on the first screen. It opens Spare Buttons on Lanternfall. Its Operator use on defence looks far from the average over a few rounds, but the verdict is Ignore.
 
 ```
 cd web
@@ -124,6 +124,10 @@ Below the cards are two sections drawn on plain grids of 20 m squares, with no R
 - **Early utility map:** the team's share of early abilities used from each square, minus the league's share. It describes past rounds and is not a forecast, so it has no verdict. The comparison is hidden where the card says "Not enough data".
 
 A few recorded positions are far outside the map. The grid keeps the largest group of touching squares and says how many events it leaves out. It is not lined up with the in-game minimap.
+
+The first screen explains the tool in three steps until you hide it, which the browser remembers. "How to read this" in the menu explains the cards and the terms at any time.
+
+Each card with a verdict also says how often verdicts of that kind repeated in the hold-out test, next to what luck would give.
 
 The app has two more views:
 

@@ -27,6 +27,12 @@ class TeamEntry:
 
 
 @dataclass(frozen=True, slots=True)
+class Example:
+    team: str
+    map: str
+
+
+@dataclass(frozen=True, slots=True)
 class Index:
     """index.json"""
     synthetic: bool
@@ -35,6 +41,7 @@ class Index:
     measures: tuple[Measure, ...]
     maps: tuple[MapRounds, ...]
     teams: tuple[TeamEntry, ...]
+    example: Example | None
 
 
 @dataclass(frozen=True, slots=True)

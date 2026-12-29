@@ -135,3 +135,20 @@ Fill this in as you go, with real prompts and results. Leave out match data.
 - **What I changed or rejected, and why:** First time guide. Added made up data for the people without login and protected data for only judges for now, eventually for coaches, and professionals. 
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** (not committed yet) on `feat/demo-data`
+
+### 2026-12-29: track record and first-time guide
+
+- **Goal:** Make the tool easy to understand for someone who opens it for the first time.
+- **Prompt:**
+  > My idea was that some people will find our tool a bit complicated to address that can we guide them for the first time?
+
+  > committed, go ahead with the track record and guide
+- **What the agent did:**
+  - Suggested a short welcome and an explained card instead of a pop-up tour, because the ideas are harder than the buttons.
+  - Added the welcome, a "Show me an example" button, and a "How to read this" page that stays in the menu.
+  - Let the export choose the example: an opponent with something to prepare for next to a large gap that is expected to fade. So the button also works on the real data, without naming a real team in the code.
+  - Added a line to each card with a verdict: how often verdicts of that kind repeated in the test, next to luck.
+  - Extended the test that draws every opponent on every map to check that line.
+- **What I changed or rejected, and why:** Improved experience for the first time users. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** (not committed yet) on `feat/guide`

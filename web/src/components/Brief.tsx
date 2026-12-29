@@ -3,7 +3,7 @@ import type { Loaded } from "../data/useJson";
 import { formatDate, mapName } from "../lib/format";
 import { frameOf } from "../lib/grid";
 import { cutoffFor, isContext, rank, type VerdictTendency } from "../lib/rank";
-import { prepareSummary } from "../lib/sheet";
+import { prepareSummary, trackRecord } from "../lib/sheet";
 import { OperatorProfile } from "./OperatorProfile";
 import { TendencyCard } from "./TendencyCard";
 import { TimingContext } from "./TimingContext";
@@ -35,6 +35,7 @@ export function Brief({ index, proof, team, map, league }: Props) {
             <TendencyCard
               key={`${team.id}-${map}-${t.side}-${t.measure}`}
               tendency={t}
+              record={trackRecord(t, proof)}
               cutoff={cutoffFor(t, proof.cutoffs)}
               minRounds={proof.min_rounds}
               scale={largestGap(team, t.measure)}

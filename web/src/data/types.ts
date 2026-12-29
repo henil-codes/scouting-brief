@@ -37,6 +37,13 @@ export interface Index {
   readonly maps: readonly MapRounds[];
   /** Sorted by name. Two teams can share a name, so use `id` as the key. */
   readonly teams: readonly TeamEntry[];
+  /** For first-time visitors: something to prepare for next to a large gap that is expected to fade. */
+  readonly example: Example | null;
+}
+
+export interface Example {
+  readonly team: string;
+  readonly map: string;
 }
 
 export interface Measure {

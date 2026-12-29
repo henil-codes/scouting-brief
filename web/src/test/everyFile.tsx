@@ -12,7 +12,7 @@ import { formatCount, formatGap, SIDE } from "../lib/format";
 import { toMarkdown } from "../lib/markdown";
 import { cutoffFor, hasVerdict } from "../lib/rank";
 import { responsesFor } from "../lib/responses";
-import { buildSheet, roundsOnSheet } from "../lib/sheet";
+import { buildSheet, roundsOnSheet, trackRecord } from "../lib/sheet";
 import { readData } from "./files";
 
 const index = readData<Index>("index.json");
@@ -70,6 +70,11 @@ function checkTeams(part: number) {
         for (const w of ["roster has changed", "evidence is old"] as const)
           check(content.toLowerCase().includes(`${w}.`) === t.warnings.includes(w), `${what}: warning "${w}"`);
         check(content.split("Assumes:").length - 1 === responsesFor(t).length, `${what}: responses`);
+        const record = trackRecord(t, proof);
+        check(
+          t.verdict === "Not enough data" ? !content.includes("In our test") : record !== null && content.includes(record),
+          `${what}: track record`,
+        );
         if (t.expected_gap === null) check(!content.includes("Expected next match"), `${what}: expected gap without a verdict`);
         else
           check(

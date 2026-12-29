@@ -7,9 +7,9 @@ import orjson
 import pytest
 
 from pipeline.export import synthetic
-from pipeline.export.build import build, write
+from pipeline.export.build import _example, build, write
 from pipeline.export.collect import CELL_CM, Collector, Places, Seen, pick
-from pipeline.export.schema import Cell, ReviewRound
+from pipeline.export.schema import Cell, Example, ReviewRound, TeamFile, Tendency
 from pipeline.engine.measures import Key
 from pipeline.engine.verdict import Reason
 from pipeline.schema import Cast, Kill
@@ -181,6 +181,32 @@ def test_every_invented_team_gets_a_file(files):
     teams = synthetic.TEAMS + (synthetic.RETIRED, synthetic.NEWCOMER) + synthetic.other_teams(random.Random(0))
     assert len({t.id for t in teams}) == len({t.name for t in teams}) == len(teams)
     assert {t.id for t in files["index.json"].teams} == {t.id for t in teams}
+
+
+def test_the_example_shows_a_habit_to_prepare_for_and_one_that_fades(files):
+    example = files["index.json"].example
+    cards = [t for t in files[f"teams/{example.team}.json"].tendencies if t.map == example.map and t.verdict]
+    fading = {t.measure for t in cards if t.reason == "expected to fade"}
+    prepare = {t.measure for t in cards if t.verdict == "Prepare"}
+    assert fading and prepare and not fading & prepare
+    assert not any(t.warnings or t.verdict == "Not enough data" for t in cards)
+
+
+def test_the_example_is_the_clearest_one_or_none():
+    def card(measure, verdict, reason, gap, warnings=(), map="fakemap"):
+        return Tendency(map, "attack", measure, verdict, reason, 0, 30, 0, 200, gap, gap / 2, 5, 1, warnings, None, ())
+
+    def team(id, *cards):
+        return TeamFile(id, id, "2030-01-01", cards, ())
+
+    prepare = card("early_abilities", "Prepare", "likely to repeat", 1.0)
+    small, large = (card("operator", "Ignore", "expected to fade", g) for g in (0.12, -0.2))
+    assert _example([team("a", prepare, small), team("b", prepare, large)]) == Example("b", "fakemap")
+    assert _example([
+        team("a", prepare), team("b", large), team("c", prepare, replace(large, warnings=("evidence is old",))),
+        team("d", prepare, replace(large, map="othermap")), team("e", replace(prepare, measure="operator"), large),
+        team("f", prepare, large, card("operator", "Not enough data", "few team rounds", 0.3)),
+    ]) is None
 
 
 def test_a_new_export_removes_teams_that_are_gone(files, tmp_path):

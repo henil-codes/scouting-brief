@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** "cards" is the default, so it is left out of the address. */
-export type View = "cards" | "brief" | "proof";
+export type View = "cards" | "brief" | "proof" | "guide";
 
 export interface Selection {
   readonly team: string | null;
@@ -9,10 +9,11 @@ export interface Selection {
   readonly view: View;
 }
 
+const VIEWS: readonly View[] = ["cards", "brief", "proof", "guide"];
+
 export function parseSelection(hash: string): Selection {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
-  const view = params.get("view");
-  return { team: params.get("team"), map: params.get("map"), view: view === "brief" || view === "proof" ? view : "cards" };
+  return { team: params.get("team"), map: params.get("map"), view: VIEWS.find((v) => v === params.get("view")) ?? "cards" };
 }
 
 export function selectionHash({ team, map, view }: Selection): string {
