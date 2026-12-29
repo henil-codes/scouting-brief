@@ -132,6 +132,6 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - Its first designs were fragile: on many random seeds the engine could not choose its cut-offs. It changed the design instead of searching for a lucky seed. The final one worked on all 8 seeds tried, and Prepare beat the raw gaps on each.
   - Used the first of those seeds that shows every kind of verdict, and wrote in the fixtures' README that this data is designed and proves nothing about the real tool.
   - Recorded Cloud9's answers in `docs/PLAN.md`.
-- **What I changed or rejected, and why:** (Henil to fill in)
-- **JetBrains feature that helped:** (Henil to fill in)
+- **What I changed or rejected, and why:** First time guide. Added made up data for the people without login and protected data for only judges for now, eventually for coaches, and professionals. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
 - **Commit:** (not committed yet) on `feat/demo-data`
