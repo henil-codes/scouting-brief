@@ -59,8 +59,12 @@ The app's JSON holds rates, counts, grouped map cells and round references. It h
 - [ ] `AI_SHOWCASE.md` link for the bonus prize
 - [ ] Riot notice and GRID credit in the app and README
 
-## Waiting on Cloud9
+## Answers from Cloud9
 
-- May a public site show totals and grouped heatmaps, or only a judge login?
-- May the finished app send totals to an AI service?
-- Is pre-match scouting with this data acceptable, given Riot's VALORANT policy?
+Received by Henil on the hackathon Discord, by 29 Dec 2026.
+
+| Question | Answer | What we do |
+| --- | --- | --- |
+| May a public site show totals and grouped heatmaps, or only a judge login? | "Yes" | The answer does not say which, and our files also hold round references. So the public site uses made-up data only, and the real data stays behind the judge login. |
+| May the finished app send totals to an AI service? | Yes, with zero data retention and no training on the data | No AI in the app. A summary would add little to a one-page brief, and it would need a server to protect the key. |
+| Is pre-match scouting with this data acceptable, given Riot's VALORANT policy? | Yes for pro teams, not for the general public. Not legal advice: we stay responsible for following Riot's terms. | The app and README say it is for professional teams. |

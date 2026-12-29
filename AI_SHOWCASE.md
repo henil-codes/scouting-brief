@@ -117,4 +117,21 @@ Fill this in as you go, with real prompts and results. Leave out match data.
   - Broke 14 rules on purpose, one at a time. Four were not caught at first, so it added checks for them.
 - **What I changed or rejected, and why:** There was no need to changes anything, the agent accurately did the job. 
 - **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
-- **Commit:** (not committed yet) on `feat/brief-proof`
+- **Commit:** "Add response options, one-page brief and proof page" on `feat/brief-proof`
+
+### 2026-12-29: better made-up data
+
+- **Goal:** Let people without access to the match data see the main idea: a gap that looks large but is not worth preparing for.
+- **Prompt:** (shortened, from a conversation)
+  > Do you recommend any changes we can make to improve?
+
+  > sure, go ahead
+- **What the agent did:**
+  - Pointed out that the made-up data had no tendency marked "expected to fade", and that on its proof page believing every gap scored better than the verdicts.
+  - Redesigned the made-up league: 38 teams instead of 8. Some have strong habits and play often. Most are close to the average and play little, so they can look unusual by chance.
+  - Its first designs were fragile: on many random seeds the engine could not choose its cut-offs. It changed the design instead of searching for a lucky seed. The final one worked on all 8 seeds tried, and Prepare beat the raw gaps on each.
+  - Used the first of those seeds that shows every kind of verdict, and wrote in the fixtures' README that this data is designed and proves nothing about the real tool.
+  - Recorded Cloud9's answers in `docs/PLAN.md`.
+- **What I changed or rejected, and why:** First time guide. Added made up data for the people without login and protected data for only judges for now, eventually for coaches, and professionals. 
+- **JetBrains feature that helped:** I used PyCharm as my editor. No specific feature to point to for this session.
+- **Commit:** (not committed yet) on `feat/demo-data`

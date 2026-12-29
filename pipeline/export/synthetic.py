@@ -4,10 +4,15 @@ python -m pipeline.export.synthetic
 
 Invents teams, maps and rounds, then runs them through the real engine and export. The seed is
 fixed, so the files only change when the code does. Nothing here is based on the match data.
+
+The league is designed to give the tool something to do. Some teams have strong habits and play
+often. Most are ordinary: close to the average, with form that changes from match to match and few
+matches on each map, so they can look unusual by chance. That is why some gaps last and others fade. The proof page made from
+this shows how the tool works. It is not evidence that it works.
 """
 import random
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
 from pipeline.export.build import build, write
@@ -17,9 +22,11 @@ from pipeline.schema import Cast, Kill, Plant, Player, Round, Team
 OUT = ROOT / "fixtures" / "synthetic"
 MAPS = ("lanternfall", "mirewood", "saltworks")
 RARE_MAP = "underpass"  # too few league rounds, like Summit in the real data
-MATCHES = 200
+MATCHES = 400
 ROUNDS = 20
 SPOTS = 6  # places on each map where things tend to happen
+# The first seed from 2030 on that gives every verdict and reason. Not chosen for how well verdicts score.
+SEED = 2033
 START = datetime(2030, 1, 1, tzinfo=timezone.utc)
 
 
@@ -31,6 +38,13 @@ class Habits:
     early: tuple[float, float]  # average early abilities: attack, defence
     swing: float  # how much the habits change from match to match
     favourite: int  # the spot this team likes best
+    plays: int = 4  # how often it is picked for a match, compared with the others
+
+
+# The averages the invented teams are built around, and how much ordinary teams change from match to match.
+OPERATOR = (0.12, 0.37)
+EARLY = (4.25, 3.15)
+UNEVEN = 1.5
 
 
 TEAMS = (
@@ -45,18 +59,48 @@ RETIRED = Habits("s7", "Sunday Glaciers", (0.05, 0.60), (5.0, 2.5), 0.5, 1)  # s
 NEWCOMER = Habits("s8", "Borrowed Kites", (0.50, 0.50), (5.0, 4.0), 0.5, 2)  # one match: not enough data
 
 
-def rounds() -> Iterator[Round]:
-    rng = random.Random(2030)
+STRONG = ("Woolen Rockets", "Second Breakfast", "Gentle Cacti", "Folding Chairs", "Plaid Submarines", "Lost Umlauts")
+ORDINARY = (
+    "Humming Bricks", "Overdue Library", "Polite Volcanoes", "Spare Buttons", "Left Handed Kettles",
+    "Cardboard Knights", "Sleepy Compass", "Fog Accountants", "Pocket Geysers", "Wandering Fences", "Mild Thunder",
+    "Borrowed Ladders", "Nine Teaspoons", "Paper Lanterns", "Quarter Moons", "Rubber Anchors", "Silent Bagpipes",
+    "Tall Puddles", "Unread Postcards", "Velcro Pilots", "Wicker Comets", "Yellow Doorbells", "Zigzag Farmers",
+    "Almost Penguins",
+)
+
+
+def other_teams(rng: random.Random) -> tuple[Habits, ...]:
+    """Teams with one to three strong habits each, then ordinary ones with uneven form."""
+    def away(average: float, least: float, most: float) -> float:
+        return average + rng.choice((-1, 1)) * rng.uniform(least, most)
+
+    def near(average: float, most: float) -> float:
+        return average + rng.uniform(-most, most)
+
+    strong = [Habits("", name, (0.35 if i == 0 else 0.10, away(OPERATOR[1], 0.18, 0.28) if i % 2 == 0 else OPERATOR[1]),
+                     (away(EARLY[0], 1.0, 1.5) if i % 3 != 1 else EARLY[0],
+                      away(EARLY[1], 0.9, 1.3) if i % 3 != 2 else EARLY[1]), 0.6, rng.randrange(SPOTS))
+              for i, name in enumerate(STRONG)]
+    ordinary = [Habits("", name, (near(OPERATOR[0], 0.06), near(OPERATOR[1], 0.06)), (near(EARLY[0], 0.4), near(EARLY[1], 0.4)),
+                       UNEVEN, rng.randrange(SPOTS), 1) for name in ORDINARY]
+    return tuple(replace(t, id=f"s{i}") for i, t in enumerate(strong + ordinary, start=9))
+
+
+def rounds(seed: int = SEED) -> Iterator[Round]:
+    rng = random.Random(seed)
+    league = TEAMS + other_teams(rng)
     for n in range(MATCHES):
-        pool = TEAMS + ((RETIRED,) if n < MATCHES // 3 else ())
-        a, b = rng.sample(pool, 2)
+        pool = league + ((RETIRED,) if n < MATCHES // 3 else ())
+        a, b = rng.sample(pool, 2, counts=[t.plays for t in pool])
+        while a is b:
+            b = rng.choices(pool, [t.plays for t in pool])[0]
         if n == MATCHES - 1:
             a, b = NEWCOMER, TEAMS[0]
-        yield from _match(rng, n, a, b, RARE_MAP if n % 67 == 40 else MAPS[n % len(MAPS)])
+        yield from _match(rng, n, a, b, RARE_MAP if n % 134 == 40 else MAPS[n % len(MAPS)])
 
 
 def _match(rng: random.Random, n: int, a: Habits, b: Habits, map: str) -> Iterator[Round]:
-    when = START + timedelta(hours=36 * n)
+    when = START + timedelta(hours=18 * n)
     mood = {t.id: t.swing * rng.uniform(-1, 1) for t in (a, b)}
     score = {a.id: 0, b.id: 0}
     for number in range(1, ROUNDS + 1):

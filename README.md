@@ -1,6 +1,6 @@
 # Scouting brief
 
-A project to tell VALORANT coaches which opponent tendencies are likely to repeat, and which are probably noise.
+A tool for professional VALORANT teams and their coaches. It says which opponent tendencies are likely to repeat, and which are probably noise.
 
 Built for Sky's The Limit 2026, the Cloud9 x JetBrains Hackathon, Category 1.
 
@@ -95,6 +95,8 @@ Map cells are 20 m squares with a count. The files hold no exact positions and n
 ### App
 
 Needs Node 20.19+. It runs on the made-up data, so the match data is not needed.
+
+To see a large gap being downgraded, open Spare Buttons on Lanternfall. Its Operator use on defence looks far from the average over a few rounds, but the verdict is Ignore.
 
 ```
 cd web
