@@ -1,4 +1,4 @@
-import type { MeasureId, ReviewRound, Side, TeamEntry, VerdictMeasure } from "../data/types";
+import type { JudgedTendency, Measure, MeasureId, ReviewRound, Side, TeamEntry, VerdictMeasure } from "../data/types";
 import type { VerdictTendency } from "./rank";
 
 export const SIDE: Record<Side, string> = { attack: "Attack", defence: "Defence" };
@@ -29,6 +29,11 @@ export function formatGap(measure: MeasureId, gap: number): string {
   return `${sign}${number} ${unit}`;
 }
 
+/** The size of a gap, without a direction. */
+export const formatSize = (measure: MeasureId, size: number) => formatGap(measure, size).replace("+", "");
+
+export const formatPercent = (share: number, decimals = 0) => `${(share * 100).toFixed(decimals)}%`;
+
 /** A share of all abilities, with one decimal because most squares hold a few percent. */
 export const formatShare = (share: number) => `${(share * 100).toFixed(1)}%`;
 
@@ -41,6 +46,12 @@ export function formatShareGap(gap: number): string {
 export function formatClock(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** For use inside a sentence. "Operator" keeps its capital. */
+export function measureLabel(measures: readonly Measure[], id: MeasureId): string {
+  const label = measures.find((m) => m.id === id)?.label ?? id;
+  return label.startsWith("Operator") ? label : label.charAt(0).toLowerCase() + label.slice(1);
 }
 
 const TITLES: Record<VerdictMeasure, { more: string; less: string; neutral: string }> = {
@@ -61,6 +72,25 @@ export function tendencyTitle(t: VerdictTendency): string {
   const titles = TITLES[t.measure];
   if (t.verdict === "Not enough data" || t.reason === "close to the league average") return titles.neutral;
   return t.raw_gap > 0 ? titles.more : titles.less;
+}
+
+export const REASON: Record<JudgedTendency["reason"], string> = {
+  "likely to repeat": "Likely to repeat next match.",
+  uncertain: "Noticeable, but it may or may not repeat.",
+  "expected to fade": "The raw gap looks noticeable, but gaps like this repeated little more often than luck.",
+  "close to the league average": "Close to the league average.",
+};
+
+export function warningText(t: VerdictTendency, warning: VerdictTendency["warnings"][number]) {
+  return warning === "roster has changed"
+    ? {
+        lead: "Roster has changed.",
+        detail: `On average ${t.shared_players.toFixed(1)} of the latest five players took part in these rounds.`,
+      }
+    : {
+        lead: "Evidence is old.",
+        detail: `These rounds are ${plural(Math.round(t.evidence_age_days), "day")} old on average.`,
+      };
 }
 
 export const roundsNoun = (measure: MeasureId) => (measure === "operator" ? "full-buy round" : "round");

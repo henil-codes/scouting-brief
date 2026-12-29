@@ -69,6 +69,28 @@ describe("App", () => {
     expect(details.textContent).toMatch(/in \d+ of \d+ (full-buy )?rounds\. These are examples picked because they fit/);
   });
 
+  it("moves between the views and keeps the opponent", async () => {
+    window.location.hash = `#team=${first.id}`;
+    render(<App />);
+    await userEvent.click(await screen.findByRole("link", { name: "One-page brief" }));
+    expect(await screen.findByRole("button", { name: "Print or save as PDF" })).toBeTruthy();
+    expect(screen.queryByRole("article")).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Can you trust it?" }));
+    expect(await screen.findByRole("heading", { name: "How often the verdicts held up" })).toBeTruthy();
+    expect(screen.queryByLabelText("Opponent")).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Tendencies" }));
+    expect((await screen.findAllByRole("article")).length).toBe(4);
+  });
+
+  it("stays on the brief when the opponent changes", async () => {
+    window.location.hash = `#team=${first.id}&view=brief`;
+    render(<App />);
+    await screen.findByRole("button", { name: "Copy Markdown" });
+    await chooseTeam(second.name);
+    expect(await screen.findByRole("heading", { level: 2, name: new RegExp(`^${second.name} on `) })).toBeTruthy();
+    expect(window.location.hash).toContain("view=brief");
+  });
+
   it("explains an unknown opponent, a missing team file and missing data", async () => {
     window.location.hash = "#team=nobody";
     const unknown = render(<App />);

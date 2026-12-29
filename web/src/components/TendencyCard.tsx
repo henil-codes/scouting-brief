@@ -1,7 +1,8 @@
 import type { Cutoff, Tendency, UnjudgedTendency, Verdict } from "../data/types";
-import { formatAverage, formatCount, formatGap, plural, roundsNoun, SIDE, tendencyTitle } from "../lib/format";
+import { formatAverage, formatCount, formatGap, plural, REASON, roundsNoun, SIDE, tendencyTitle, warningText } from "../lib/format";
 import type { VerdictTendency } from "../lib/rank";
 import { GapBars } from "./GapBars";
+import { Responses } from "./Responses";
 import { RoundsToReview } from "./RoundsToReview";
 
 const BADGE: Record<Verdict, string> = {
@@ -9,13 +10,6 @@ const BADGE: Record<Verdict, string> = {
   Watch: "border-accent text-ink",
   Ignore: "border-line text-muted",
   "Not enough data": "border-dashed border-muted text-muted",
-};
-
-const REASON: Record<Exclude<VerdictTendency["reason"], UnjudgedTendency["reason"]>, string> = {
-  "likely to repeat": "Likely to repeat next match.",
-  uncertain: "Noticeable, but it may or may not repeat.",
-  "expected to fade": "The raw gap looks noticeable, but gaps like this repeated little more often than luck.",
-  "close to the league average": "Close to the league average.",
 };
 
 interface Props {
@@ -52,6 +46,7 @@ export function TendencyCard({ tendency: t, cutoff, minRounds, scale }: Props) {
         </>
       )}
       <Warnings tendency={t} />
+      <Responses tendency={t} />
       {t.verdict !== "Not enough data" && <RoundsToReview tendency={t} />}
     </article>
   );
@@ -85,17 +80,7 @@ function Warnings({ tendency: t }: { readonly tendency: VerdictTendency }) {
       {t.warnings.map((w) => (
         <li key={w}>
           <span aria-hidden="true">&#9888; </span>
-          {w === "roster has changed" ? (
-            <>
-              <strong>Roster has changed.</strong> On average {t.shared_players.toFixed(1)} of the latest five players
-              took part in these rounds.
-            </>
-          ) : (
-            <>
-              <strong>Evidence is old.</strong> These rounds are {plural(Math.round(t.evidence_age_days), "day")} old on
-              average.
-            </>
-          )}
+          <strong>{warningText(t, w).lead}</strong> {warningText(t, w).detail}
         </li>
       ))}
     </ul>

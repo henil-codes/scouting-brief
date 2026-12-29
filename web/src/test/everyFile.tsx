@@ -6,9 +6,13 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { Brief } from "../components/Brief";
+import { BriefSheet } from "../components/BriefSheet";
 import type { Index, LeagueMap, Proof, Side, TeamFile } from "../data/types";
 import { formatCount, formatGap, SIDE } from "../lib/format";
+import { toMarkdown } from "../lib/markdown";
 import { cutoffFor, hasVerdict } from "../lib/rank";
+import { responsesFor } from "../lib/responses";
+import { buildSheet, roundsOnSheet } from "../lib/sheet";
 import { readData } from "./files";
 
 const index = readData<Index>("index.json");
@@ -65,6 +69,7 @@ function checkTeams(part: number) {
         check(card?.querySelectorAll("li.grid").length === t.rounds_to_review.length, `${what}: rounds to review`);
         for (const w of ["roster has changed", "evidence is old"] as const)
           check(content.toLowerCase().includes(`${w}.`) === t.warnings.includes(w), `${what}: warning "${w}"`);
+        check(content.split("Assumes:").length - 1 === responsesFor(t).length, `${what}: responses`);
         if (t.expected_gap === null) check(!content.includes("Expected next match"), `${what}: expected gap without a verdict`);
         else
           check(
@@ -114,6 +119,30 @@ function checkTeams(part: number) {
       for (const side of ["attack", "defence"] as const)
         if (totals) check(adds(panel(side, "early utility"), totals[side].early_abilities.total), `${side}: the team's own squares`);
       check(!/NaN|Infinity/.test(container.textContent ?? ""), "broken value in the team view");
+      cleanup();
+
+      const sheet = buildSheet(index, proof, team, map);
+      const markdown = toMarkdown(sheet, index.synthetic);
+      const page = render(<BriefSheet index={index} proof={proof} team={team} map={map} />).container.textContent ?? "";
+      for (const [where, words] of [["brief", page], ["Markdown", markdown]] as const) {
+        check(!/NaN|undefined|null|Infinity|Invalid/.test(words.replaceAll(team.name, "")), `broken value in the ${where}`);
+        const focus = verdicts.filter((t) => t.verdict === "Prepare" || t.verdict === "Watch");
+        check(words.split("Assumes:").length - 1 === focus.reduce((n, t) => n + responsesFor(t).length, 0), `${where}: responses`);
+        check(
+          (words.match(/Round \d+ at /g) ?? []).length ===
+            focus.reduce((n, t) => n + Math.min(roundsOnSheet(focus.length), t.rounds_to_review.length), 0),
+          `${where}: rounds to review`,
+        );
+        for (const t of verdicts) {
+          check(words.includes(`${formatCount(t.team_rounds)} ${t.measure === "operator" ? "full-buy round" : "round"}`), `${where}, ${t.side} ${t.measure}: sample size`);
+          if (focus.includes(t))
+            check(
+              words.includes(`Raw gap ${formatGap(t.measure, t.raw_gap!)}, expected next match ${formatGap(t.measure, t.expected_gap!)} (estimate)`),
+              `${where}, ${t.side} ${t.measure}: both gaps`,
+            );
+        }
+      }
+      check(sheet.items.length + sheet.rest.length === verdicts.length && sheet.timing.length === here.length - verdicts.length, "brief leaves something out");
       cleanup();
     }
   }

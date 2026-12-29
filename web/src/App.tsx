@@ -1,23 +1,28 @@
 import type { ReactNode } from "react";
 import { Brief } from "./components/Brief";
+import { BriefSheet } from "./components/BriefSheet";
 import { MapPicker, TeamPicker } from "./components/Pickers";
+import { ProofPage } from "./components/ProofPage";
 import type { Index, LeagueMap, Proof, TeamFile } from "./data/types";
 import { useJson } from "./data/useJson";
-import { select, useSelection } from "./lib/selection";
+import { GRID_CREDIT, RIOT_NOTICE } from "./lib/credits";
+import { select, type Selection, selectionHash, useSelection, type View } from "./lib/selection";
 
 export function App() {
   const index = useJson<Index>("index.json");
   const proof = useJson<Proof>("proof.json");
+  const selection = useSelection();
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-10 print:max-w-none print:p-0">
       {index.status === "ready" && index.data.synthetic && (
-        <p role="note" className="mb-6 rounded-md border border-dashed border-muted px-3 py-2 text-sm">
+        <p role="note" className="mb-6 rounded-md border border-dashed border-muted px-3 py-2 text-sm print:mb-2 print:py-0.5 print:text-[8pt]">
           <strong>Synthetic data.</strong> Every team, map, event and number here is made up.
         </p>
       )}
-      <header>
+      <header className={selection.view === "brief" ? "print:hidden" : undefined}>
         <h1 className="text-2xl font-bold">Scouting brief</h1>
         <p className="mt-1 text-muted">Which opponent tendencies are likely to repeat next match, and which are not.</p>
+        <Navigation selection={selection} />
       </header>
       <main>
         {index.status === "failed" || proof.status === "failed" ? (
@@ -27,17 +32,47 @@ export function App() {
           </Message>
         ) : index.status === "loading" || proof.status === "loading" ? (
           <Message>Loading&hellip;</Message>
+        ) : selection.view === "proof" ? (
+          <ProofPage index={index.data} proof={proof.data} />
         ) : (
-          <Scouting index={index.data} proof={proof.data} />
+          <Scouting index={index.data} proof={proof.data} selection={selection} />
         )}
       </main>
-      <Footer />
+      <Footer view={selection.view} />
     </div>
   );
 }
 
-function Scouting({ index, proof }: { readonly index: Index; readonly proof: Proof }) {
-  const selection = useSelection();
+const VIEWS: readonly (readonly [View, string])[] = [
+  ["cards", "Tendencies"],
+  ["brief", "One-page brief"],
+  ["proof", "Can you trust it?"],
+];
+
+function Navigation({ selection }: { readonly selection: Selection }) {
+  return (
+    <nav aria-label="Views" className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-b border-line print:hidden">
+      {VIEWS.map(([view, label]) => (
+        <a
+          key={view}
+          href={selectionHash({ ...selection, view })}
+          aria-current={view === selection.view ? "page" : undefined}
+          className="-mb-px border-b-2 border-transparent py-2 text-muted aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+interface ScoutingProps {
+  readonly index: Index;
+  readonly proof: Proof;
+  readonly selection: Selection;
+}
+
+function Scouting({ index, proof, selection }: ScoutingProps) {
   const entry = index.teams.find((t) => t.id === selection.team);
   const maps = entry ? [...entry.maps].sort((a, b) => b.rounds - a.rounds) : [];
   // Changing opponent keeps the map if the new one has played it. Otherwise use its most played.
@@ -47,14 +82,14 @@ function Scouting({ index, proof }: { readonly index: Index; readonly proof: Pro
 
   return (
     <>
-      <div className="mt-6 space-y-4">
-        <TeamPicker teams={index.teams} value={entry?.id ?? null} onChange={(id) => select(id, map ?? null)} />
+      <div className="mt-6 space-y-4 print:hidden">
+        <TeamPicker teams={index.teams} value={entry?.id ?? null} onChange={(id) => select({ ...selection, team: id, map: map ?? null })} />
         {entry && map !== undefined && (
           <MapPicker
             maps={maps}
             value={map}
             prepare={team.status === "ready" ? prepareCounts(team.data) : null}
-            onChange={(next) => select(entry.id, next)}
+            onChange={(next) => select({ ...selection, team: entry.id, map: next })}
           />
         )}
       </div>
@@ -68,6 +103,8 @@ function Scouting({ index, proof }: { readonly index: Index; readonly proof: Pro
         <Message alert>This opponent's file could not be loaded.</Message>
       ) : team.status === "loading" || map === undefined ? (
         <Message>Loading&hellip;</Message>
+      ) : selection.view === "brief" ? (
+        <BriefSheet index={index} proof={proof} team={team.data} map={map} />
       ) : (
         <Brief index={index} proof={proof} team={team.data} map={map} league={league} />
       )}
@@ -91,20 +128,18 @@ function Message({ children, alert = false }: { readonly children: ReactNode; re
   );
 }
 
-function Footer() {
+function Footer({ view }: { readonly view: View }) {
   return (
-    <footer className="mt-12 space-y-2 border-t border-line pt-4 text-xs text-muted">
-      <p>
-        The league average includes this team's own rounds. Cards are ordered by verdict, then by expected gap compared
-        with the smallest gap worth preparing for. Numbers are rounded, so a gap can differ slightly from the two
-        averages shown. A full buy is a team loadout of 18,000 or more.
-      </p>
-      <p>Match data is provided by GRID.</p>
-      <p>
-        This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone
-        officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties
-        are trademarks or registered trademarks of Riot Games, Inc.
-      </p>
+    <footer className="mt-12 space-y-2 border-t border-line pt-4 text-xs text-muted print:mt-2 print:space-y-0 print:pt-1 print:text-[6.5pt]">
+      {view !== "proof" && (
+        <p>
+          The league average includes this team's own rounds. {view === "cards" ? "Cards" : "Tendencies"} are ordered by
+          verdict, then by expected gap compared with the smallest gap worth preparing for. Numbers are rounded, so a gap
+          can differ slightly from the two averages shown. A full buy is a team loadout of 18,000 or more.
+        </p>
+      )}
+      <p>{GRID_CREDIT}</p>
+      <p>{RIOT_NOTICE}</p>
     </footer>
   );
 }
