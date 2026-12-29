@@ -21,7 +21,10 @@ export function App() {
       )}
       <header className={selection.view === "brief" ? "print:hidden" : undefined}>
         <h1 className="text-2xl font-bold">Scouting brief</h1>
-        <p className="mt-1 text-muted">Which opponent tendencies are likely to repeat next match, and which are not.</p>
+        <p className="mt-1 text-muted">
+          Which opponent tendencies are likely to repeat next match, and which are not. For professional teams and their
+          coaches.
+        </p>
         <Navigation selection={selection} />
       </header>
       <main>

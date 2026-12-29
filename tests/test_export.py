@@ -1,5 +1,7 @@
 """The app's JSON files, on made-up rounds only. Synthetic: no real teams, players or data."""
+import random
 from dataclasses import asdict, replace
+from typing import get_args
 
 import orjson
 import pytest
@@ -9,6 +11,7 @@ from pipeline.export.build import build, write
 from pipeline.export.collect import CELL_CM, Collector, Places, Seen, pick
 from pipeline.export.schema import Cell, ReviewRound
 from pipeline.engine.measures import Key
+from pipeline.engine.verdict import Reason
 from pipeline.schema import Cast, Kill
 from scripts import check_types
 from tests.test_engine import cast, make_round
@@ -55,7 +58,7 @@ def test_the_made_up_files_cover_every_case_the_app_must_show():
     assert saved("index.json")["synthetic"] is True
     cards = [t for f in team_files() for t in f["tendencies"]]
     assert {t["verdict"] for t in cards} == {"Prepare", "Watch", "Ignore", "Not enough data", None}
-    assert {t["reason"] for t in cards} >= {"few team rounds", "few league rounds"}
+    assert {t["reason"] for t in cards if t["reason"]} == set(get_args(Reason))
     assert {w for t in cards for w in t["warnings"]} == {"roster has changed", "evidence is old"}
     assert {t["raw_gap"] > 0 for t in cards if t["verdict"] == "Prepare"} == {True, False}
 
@@ -174,8 +177,14 @@ def test_only_noticeable_habits_with_enough_data_get_rounds():
 
 # --- Writing ---
 
+def test_every_invented_team_gets_a_file(files):
+    teams = synthetic.TEAMS + (synthetic.RETIRED, synthetic.NEWCOMER) + synthetic.other_teams(random.Random(0))
+    assert len({t.id for t in teams}) == len({t.name for t in teams}) == len(teams)
+    assert {t.id for t in files["index.json"].teams} == {t.id for t in teams}
+
+
 def test_a_new_export_removes_teams_that_are_gone(files, tmp_path):
     (tmp_path / "teams").mkdir()
     (tmp_path / "teams" / "gone.json").write_text("{}")
     write(tmp_path, files)
-    assert {p.name for p in (tmp_path / "teams").iterdir()} == {f"s{i}.json" for i in range(1, 9)}
+    assert {p.name for p in (tmp_path / "teams").iterdir()} == {f"{t.id}.json" for t in files["index.json"].teams}
